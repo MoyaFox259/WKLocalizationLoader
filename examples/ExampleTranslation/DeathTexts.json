@@ -56,7 +56,12 @@
     "remains": "MANGLED AND RECONFIGURED[DE]",
     "ratking": "CONFINED TO THE CAVITY[DE]",
     "adenocell": "VICTIM OF PHAGOCYTOSIS[DE]",
-    "zetatrap": "NEUTRALIZED[DE]"
+    "zetatrap": "NEUTRALIZED[DE]",
+    "radioactive-water": "IONIZED[DE]",
+    "electric": "BECAME LIVE WIRE[DE]",
+    "elevator-wire": "REALLY?[DE]",
+    "handhold-sharp": "OUCH[DE]",
+    "woolly": "CHEWED[DE]"
   },
   "DeathTips": {
     "Tip: Many tools can be used to leap large gaps.": "Tip: Many tools can be used to leap large gaps.[DE]",

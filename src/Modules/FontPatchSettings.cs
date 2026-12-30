@@ -12,12 +12,13 @@ namespace WKLocalizationLoader.Modules
         [ConfigEntry(
             "SaveFontCacheOnDisk",
             false,
-            "Set this field to \"true\" to cache generated Font\n"
-            + "on disk to reduce load times on subsequent game launches.\n"
-            + "Warning: Cache size may grow significantly --\n"
-            + "A 4096×4096 atlas alone is about 16MB.\n"
+            "Set this field to \"true\" to cache generated Font on disk\n"
+            + "to reduce load times on subsequent game launches "
+            + "if applicable,\n"
+            + "particularly useful for CJK fonts.\n"
+            + "A 1024×1024 atlas alone is about 1MB.\n"
             + "Enable this only if you have spare disk space.\n"
-            + "Cache files are stored in the same directory as plugin .dll."
+            + "Cache files are stored in the \"LanguageFolder\"."
         )]
         public bool SaveFontCacheOnDisk;
     }

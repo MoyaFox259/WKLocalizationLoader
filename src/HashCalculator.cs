@@ -3,7 +3,6 @@ using System.Text;
 using System.Security.Cryptography;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using WKLocalizationLoader.FontFactory;
 
 namespace WKLocalizationLoader
 {
@@ -23,32 +22,6 @@ namespace WKLocalizationLoader
                 NullValueHandling = NullValueHandling.Include,
                 DefaultValueHandling = DefaultValueHandling.Populate
             };
-        }
-
-        public static string GetHashString(
-            string characters,
-            FontProperties fontProperties,
-            int hashStringLength = 6
-        )
-        {
-            var data = new {
-                Characters = characters,
-                Properties = fontProperties
-            };
-            return GetHashString(data, hashStringLength);
-        }
-
-        public static string GetHashString(
-            string characters,
-            FontAssetProperties fontAssetProperties,
-            int hashStringLength = 6
-        )
-        {
-            var data = new {
-                Characters = characters,
-                Properties = fontAssetProperties
-            };
-            return GetHashString(data, hashStringLength);
         }
 
         public static string GetHashString(

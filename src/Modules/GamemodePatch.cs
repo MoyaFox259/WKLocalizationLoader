@@ -11,7 +11,11 @@ namespace WKLocalizationLoader.Modules
         : TextTranslator<GamemodePatch>, IScriptableObjectPatch
     {
         [JsonProperty]
-        public static Dictionary<string, string> CapsuleNames;
+        public static Dictionary<string, string> GamemodeTabNames;
+        [JsonProperty]
+        public static Dictionary<string, string> GamemodeSectionTitles;
+        [JsonProperty]
+        public static Dictionary<string, string> GamemodeCapsuleNames;
         [JsonProperty]
         public static Dictionary<string, string> GamemodeUnlockHints;
         [JsonProperty]
@@ -31,7 +35,7 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static Dictionary<string, string> ModifierAppends;
         [JsonProperty]
-        public static bool KeepWhiteSpaceInCapsuleName;
+        public static bool SeparateWordsInGamemodeName;
         [JsonProperty]
         public static string GamemodeTextTemplate;
         [JsonProperty]
@@ -93,6 +97,32 @@ namespace WKLocalizationLoader.Modules
             );
         }
 
+        [HarmonyPrefix]
+        [HarmonyPatch(
+            typeof(UI_PlayPane),
+            nameof(UI_PlayPane.Start)
+        )]
+        public static void Prefix_PlayPane_Start(
+            UI_PlayPane __instance
+        )
+        {
+            if (!IsEnabled) return;
+            foreach (var tab in __instance.tabs)
+            {
+                tab.tabName = GetTextTranslation(
+                    GamemodeTabNames,
+                    tab.tabName
+                );
+                foreach (var section in tab.gamemodeLayoutGroups)
+                {
+                    section.headerText = GetTextTranslation(
+                        GamemodeSectionTitles,
+                        section.headerText
+                    );
+                }
+            }
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(
             typeof(UI_Gamemode_Button),
@@ -102,14 +132,12 @@ namespace WKLocalizationLoader.Modules
             UI_Gamemode_Button __instance
         )
         {
-            if (!IsEnabled || __instance.gamemode is null) return;
             if (
-                CapsuleNames != null
-                && CapsuleNames.TryGetValue(
-                    __instance.gamemode.gamemodeName,
+                IsEnabled
+                && TryGetTranslatedCapsuleName(
+                    __instance.gamemode,
                     out string capsuleName
                 )
-                && capsuleName != null
             )
             {
                 __instance.title.text = capsuleName;
@@ -125,9 +153,9 @@ namespace WKLocalizationLoader.Modules
             UI_GamemodeText __instance
         )
         {
-            if (!IsEnabled || CL_GameManager.gamemode is null) return;
+            if (!IsEnabled) return;
             __instance.text.text = GetTranslatedGamemodeText(
-                CL_GameManager.gamemode,
+                __instance.currentGamemode,
                 __instance.text.text
             );
         }
@@ -198,7 +226,7 @@ namespace WKLocalizationLoader.Modules
                 return;
             }
             var unlock = __instance.gamemodeSetting.unlock;
-            if (unlock.CheckUnlock()) return;
+            if (unlock is null || unlock.CheckUnlock()) return;
             var progress = unlock.showProgression
                 ? GetTranslatedProgress(unlock)
                 : "";
@@ -207,6 +235,24 @@ namespace WKLocalizationLoader.Modules
             __instance.descriptionText.text = descriptionTemplate
                 .Replace("{unlockHint}", unlock.unlockHint)
                 .Replace("{progress}", progress);
+        }
+
+        public static bool TryGetTranslatedCapsuleName(
+            M_Gamemode gamemode,
+            out string translatedCapsuleName
+        )
+        {
+            var gamemodeName = gamemode?.gamemodeName;
+            translatedCapsuleName = null;
+            return (
+                gamemodeName != null
+                && GamemodeCapsuleNames != null
+                && GamemodeCapsuleNames.TryGetValue(
+                    gamemodeName,
+                    out translatedCapsuleName
+                )
+                && translatedCapsuleName != null
+            );
         }
 
         public static string GetTranslatedGamemodeText(
@@ -224,18 +270,11 @@ namespace WKLocalizationLoader.Modules
             var textPrefix = gamemodeTextSegments[0];
             var modifierAppends = gamemodeTextSegments[1];
             textPrefix = GetTextTranslation(GamemodeTextPrefixes, textPrefix);
-            if (
-                CapsuleNames != null
-                && CapsuleNames.TryGetValue(
-                    gamemodeName,
-                    out string capsuleName
-                )
-                && capsuleName != null
-            )
+            if (TryGetTranslatedCapsuleName(gamemode, out string capsuleName))
             {
                 gamemodeName = WhiteSpaceRegex.Replace(
                     capsuleName,
-                    KeepWhiteSpaceInCapsuleName ? " " : ""
+                    SeparateWordsInGamemodeName ? " " : ""
                 );
             }
             if (ModifierAppends != null)

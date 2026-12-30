@@ -5,6 +5,7 @@
     "HCD": "HCD[OS]",
     "Programs": "Programs[OS]",
     "Documents": "Documents[OS]",
+    "DOCUMENTS": "DOCUMENTS[OS]",
     "DIVER": "DIVER[OS]",
     "L-EX-01-C": "L-EX-01-C[OS]",
     "01-06": "01-06[OS]",
@@ -22,7 +23,8 @@
     "HBY-CRN23": "HBY-CRN23[OS]",
     "DSF-LG": "DSF-LG[OS]",
     "toddstuff": "toddstuff[OS]",
-    "Granger Logs": "Granger Logs[OS]"
+    "Granger Logs": "Granger Logs[OS]",
+    "Hollys Test Disk": "Hollys Test Disk[OS]"
   },
   "FileNames": {
     "Training Console": "Training Console[OS]",
@@ -61,6 +63,9 @@
     "cynthia_17.snd": "cynthia_17.snd[OS]",
     "cynthia_18.snd": "cynthia_18.snd[OS]",
     "cynthia_19.snd": "cynthia_19.snd[OS]",
+    "RECOVERY.abc": "RECOVERY.abc[OS]",
+    "DECOM.abc": "DECOM.abc[OS]",
+    "caskdocs.abc": "caskdocs.abc[OS]",
     "kl-notice.abc": "kl-notice.abc[OS]",
     "Reminder.abc": "Reminder.abc[OS]",
     "itaa-liability.abc": "itaa-liability.abc[OS]",
@@ -119,7 +124,9 @@
     "sbmailsave-a.abc": "sbmailsave-a.abc[OS]",
     "sbmailsave-b.abc": "sbmailsave-b.abc[OS]",
     "sbmailsave-c.abc": "sbmailsave-c.abc[OS]",
-    "Solar Knight": "Solar Knight[OS]"
+    "Solar Knight": "Solar Knight[OS]",
+    "testfile.abc": "testfile.abc[OS]",
+    "testrecording.aud": "testrecording.aud[OS]"
   },
   "MessageTextTemplates": {
     "<color=yellow>Your Save has Been Upgraded:</color>\nVersion <color=red>{0}</color> --> <color=green>{1}</color>!": "<color=yellow>Your Save has Been Upgraded:</color>\nVersion <color=red>{0}</color> --> <color=green>{1}</color>![OS]",
@@ -128,16 +135,22 @@
     "Disk mounted on desktop.": "Disk mounted on desktop.[OS]",
     "This will erase all data on these disks. Proceed?": "This will erase all data on these disks. Proceed?[OS]",
     "Reformatting..": "Reformatting..[OS]",
+    "Recycle {0} disks?": "Recycle {0} disks?[OS]",
+    "Migrating..": "Migrating..[OS]",
     "<color=red>Upgrade is locked\n{0}": "<color=red>Upgrade is locked\n{0}[OS]",
     "Purchase {0} for:\n<color=red><sprite=\"os_text_icons\" name=\"credits\">{1} Facility Credits</color>?": "Purchase {0} for:\n<color=red><sprite=\"os_text_icons\" name=\"credits\">{1} Facility Credits</color>?[OS]",
     "Purchase {0} for:\n<color=red><sprite=\"os_text_icons\" name=\"credits\">{1} Facility Credits</color>\n<color=yellow><sprite=\"os_text_icons\" name=\"roach\">{2} Banked Roaches</color>?": "Purchase {0} for:\n<color=red><sprite=\"os_text_icons\" name=\"credits\">{1} Facility Credits</color>\n<color=yellow><sprite=\"os_text_icons\" name=\"roach\">{2} Banked Roaches</color>?[OS]",
     "You have insufficient funds to purchase this.": "You have insufficient funds to purchase this.[OS]",
     "Installing..": "Installing..[OS]",
     "Upgrade already owned.": "Upgrade already owned.[OS]",
+    "Printing...": "Printing...[OS]",
+    "<color=red>Print Access Denied\n{0}": "<color=red>Print Access Denied\n{0}[OS]",
+    "You are playing with NO SHOPS. This program is unavailable.": "You are playing with NO SHOPS. This program is unavailable.[OS]",
     "You are playing in IRON KNUCKLE mode. No perks for you!": "You are playing in IRON KNUCKLE mode. No perks for you![OS]",
     "You are playing in IRON KNUCKLE mode. Saves are not available.": "You are playing in IRON KNUCKLE mode. Saves are not available.[OS]",
-    "You are playing in COMPETITIVE mode. All facility upgrades are unlocked.": "You are playing in COMPETITIVE mode. All facility upgrades are unlocked.[OS]",
+    "You are playing in IRON KNUCKLE mode. You cannot purchase Facility Upgrades.": "You are playing in IRON KNUCKLE mode. You cannot purchase Facility Upgrades.[OS]",
     "You are playing in COMPETITIVE mode. Saves are not available.": "You are playing in COMPETITIVE mode. Saves are not available.[OS]",
+    "You are playing in COMPETITIVE mode. All facility upgrades are unlocked.": "You are playing in COMPETITIVE mode. All facility upgrades are unlocked.[OS]",
     "You are playing in UNLIMITED mode. You cannot purchase Facility Upgrades.": "You are playing in UNLIMITED mode. You cannot purchase Facility Upgrades.[OS]",
     "Perks are unavailable, please contact your local authority admin for support.": "Perks are unavailable, please contact your local authority admin for support.[OS]"
   },
@@ -174,8 +187,7 @@
     "Habitation Shaft D\nStatus: Locked": "Habitation Shaft D\nStatus: Locked[OS]",
     "Habitation Shaft D\nStatus: Open": "Habitation Shaft D\nStatus: Open[OS]"
   },
-  "ContextMenuOptions":
-  {
+  "ContextMenuOptions": {
     "Open": "Open[OS]",
     "Sort Files": "Sort Files[OS]"
   },
@@ -184,6 +196,7 @@
     "HABY": "HABY[OS]",
     "TRAM": "TRAM[OS]",
     "NEST": "NEST[OS]",
+    "CORE": "CORE[OS]",
     "DUCT": "DUCT[OS]"
   },
   "UnlockerAccessTitles": {
@@ -201,6 +214,9 @@
   "NoSaveText": "SAVES | <mspace=5>NO BACKUP DATA FOUND[OS]",
   "SaveTextTemplate": "SAVES | <mspace=5>{saves}[OS]",
   "SaveTemplate": "{stationID}:{saveCount}[OS]",
+  "SaveDistanceTemplate": "{meter}m[OS]",
+  "SaveMigrationCostTemplate": "COST: {cost} <sprite=\"os_text_icons\" name=\"roach\">[OS]",
+  "SaveRecyclingRewardTemplate": "REWARD: {reward} <sprite=\"os_text_icons\" name=\"roach\">[OS]",
   "UnlockerCostTemplate": "Cost: {cost}[OS]",
   "ScannerFrequencyTemplate": "{frequency} kHz[OS]",
   "ScannerPhaseTemplate": "{phase}° P-Angle[OS]",

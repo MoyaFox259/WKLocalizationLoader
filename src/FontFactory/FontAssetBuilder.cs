@@ -16,55 +16,6 @@ namespace WKLocalizationLoader.FontFactory
     {
         public static TMP_FontAsset CreateFontAsset(
             string filePath,
-            string characters,
-            FontAssetProperties fontAssetProperties,
-            ManualLogSource logger = null
-        )
-        {
-            var (
-                fontName,
-                fontVersion,
-                scale,
-                ascentLineOffset,
-                descentLineOffset,
-                lineHeightOffset,
-                pointSize,
-                atlasWidth,
-                atlasHeight,
-                atlasPadding,
-                singleAtlas,
-                shaderName,
-                glyphLoadFlags,
-                textureFilterMode,
-                glyphPackingMode,
-                atlasRenderMode
-            )
-            = fontAssetProperties;
-            return FontAssetBuilder.CreateFontAsset(
-                filePath,
-                fontName,
-                fontVersion,
-                characters,
-                scale,
-                ascentLineOffset,
-                descentLineOffset,
-                lineHeightOffset,
-                pointSize,
-                atlasWidth,
-                atlasHeight,
-                atlasPadding,
-                singleAtlas,
-                shaderName,
-                glyphLoadFlags,
-                textureFilterMode,
-                glyphPackingMode,
-                atlasRenderMode,
-                logger
-            );
-        }
-
-        public static TMP_FontAsset CreateFontAsset(
-            string filePath,
             string fontName,
             string fontVersion,
             string characters,
@@ -72,7 +23,7 @@ namespace WKLocalizationLoader.FontFactory
             float ascentLineOffset,
             float descentLineOffset,
             float lineHeightOffset,
-            int pointSize,
+            float pointSize,
             int atlasWidth,
             int atlasHeight,
             int atlasPadding,
@@ -95,7 +46,9 @@ namespace WKLocalizationLoader.FontFactory
             if (
                 FontEngine.LoadFontFace(
                     filePath,
-                    pointSize
+                    pointSize,
+                    0,
+                    out FontFaceHandle fontFaceHandle
                 )
                 != FontEngineError.Success
             )
@@ -104,6 +57,12 @@ namespace WKLocalizationLoader.FontFactory
                 return null;
             }
             var fontAsset = ScriptableObject.CreateInstance<TMP_FontAsset>();
+            fontAsset.name = fontName;
+            fontAsset.version = fontVersion;
+            fontAsset.atlasWidth = atlasWidth;
+            fontAsset.atlasHeight = atlasHeight;
+            fontAsset.atlasPadding = atlasPadding;
+            fontAsset.atlasRenderMode = atlasRenderMode;
             var faceInfo = FontEngine.GetFaceInfo();
             faceInfo.scale = scale;
             faceInfo.ascentLine += ascentLineOffset;
@@ -111,10 +70,6 @@ namespace WKLocalizationLoader.FontFactory
             faceInfo.lineHeight = faceInfo.ascentLine - faceInfo.descentLine;
             faceInfo.lineHeight += lineHeightOffset;
             fontAsset.faceInfo = faceInfo;
-            fontAsset.atlasWidth = atlasWidth;
-            fontAsset.atlasHeight = atlasHeight;
-            fontAsset.atlasPadding = atlasPadding;
-            fontAsset.atlasRenderMode = atlasRenderMode;
             logger?.LogInfo("[3/7] Collecting Glyphs.");
             var glyphInfos = CollectGlyphInfos(characters, glyphLoadFlags);
             if (glyphInfos.Count == 0)
@@ -131,6 +86,7 @@ namespace WKLocalizationLoader.FontFactory
                     glyphInfos,
                     textureFilterMode,
                     glyphPackingMode,
+                    fontFaceHandle,
                     out int renderedCount
                 );
                 if (atlas is null || renderedCount == 0)
@@ -149,6 +105,7 @@ namespace WKLocalizationLoader.FontFactory
                     glyphInfos,
                     textureFilterMode,
                     glyphPackingMode,
+                    fontFaceHandle,
                     out int totalRenderedCount
                 );
                 if (atlases is null || totalRenderedCount == 0)
@@ -167,9 +124,34 @@ namespace WKLocalizationLoader.FontFactory
             AddMaterial(fontAsset, shaderName);
             logger?.LogInfo("[7/7] Finalizing.");
             fontAsset.atlasPopulationMode = AtlasPopulationMode.Static;
+            FontEngine.UnloadFontFace();
+            return fontAsset;
+        }
+
+        public static TMP_FontAsset CreateFontAssetVariant(
+            TMP_FontAsset templateFontAsset,
+            string fontName,
+            string fontVersion,
+            float scale,
+            float ascentLineOffset,
+            float descentLineOffset,
+            float lineHeightOffset,
+            string shaderName
+        )
+        {
+            if (templateFontAsset is null) return null;
+            var fontAsset = UnityEngine.Object.Instantiate(templateFontAsset);
             fontAsset.name = fontName;
             fontAsset.version = fontVersion;
-            FontEngine.UnloadFontFace();
+            var faceInfo = fontAsset.faceInfo;
+            faceInfo.scale = scale;
+            faceInfo.ascentLine += ascentLineOffset;
+            faceInfo.descentLine += descentLineOffset;
+            faceInfo.lineHeight = faceInfo.ascentLine - faceInfo.descentLine;
+            faceInfo.lineHeight += lineHeightOffset;
+            fontAsset.faceInfo = faceInfo;
+            fontAsset.ReadFontAssetDefinition();
+            AddMaterial(fontAsset, shaderName);
             return fontAsset;
         }
 
@@ -210,12 +192,14 @@ namespace WKLocalizationLoader.FontFactory
                 jsonSerializerSettings
             );
             var fontAsset = ScriptableObject.CreateInstance<TMP_FontAsset>();
-            logger?.LogInfo("[2/6] Loading cached FaceInfo.");
-            fontAsset.faceInfo = faceInfo;
+            fontAsset.name = fontName;
+            fontAsset.version = fontVersion;
             fontAsset.atlasWidth = atlasWidth;
             fontAsset.atlasHeight = atlasHeight;
             fontAsset.atlasPadding = atlasPadding;
             fontAsset.atlasRenderMode = atlasRenderMode;
+            logger?.LogInfo("[2/6] Loading cached FaceInfo.");
+            fontAsset.faceInfo = faceInfo;
             logger?.LogInfo("[3/6] Loading cached Atlas(es).");
             var atlases = LoadAtlasesFromDisk(
                 atlasPaths,
@@ -239,57 +223,60 @@ namespace WKLocalizationLoader.FontFactory
             AddMaterial(fontAsset, shaderName);
             logger?.LogInfo("[6/6] Finalizing.");
             fontAsset.atlasPopulationMode = AtlasPopulationMode.Static;
-            fontAsset.name = fontName;
-            fontAsset.version = fontVersion;
             return fontAsset;
         }
 
-        // public static TMP_FontAsset CreateFontAssetFromOSFont(
-        //     FontAssetProperties fontAssetProperties
-        // )
-        // {
-        //     if (string.IsNullOrEmpty(fontAssetProperties.DefaultOSFont))
-        //     {
-        //         return null;
-        //     }
-        //     return CreateFontAssetFromOSFont(
-        //         fontAssetProperties.DefaultOSFont,
-        //         fontAssetProperties.PointSize,
-        //         fontAssetProperties.AtlasPadding,
-        //         fontAssetProperties.AtlasRenderMode,
-        //         fontAssetProperties.AtlasWidth,
-        //         fontAssetProperties.AtlasHeight
-        //     );
-        // }
-
-        // public static TMP_FontAsset CreateFontAssetFromOSFont(
-        //     string installedFontName,
-        //     int pointSize,
-        //     int atlasPadding,
-        //     GlyphRenderMode atlasRenderMode,
-        //     int atlasWidth,
-        //     int atlasHeight
-        // )
-        // {
-        //     var font = Font.CreateDynamicFontFromOSFont(
-        //         installedFontName,
-        //         12
-        //     );
-        //     if (font != null)
-        //     {
-        //         Plugin.Logger?.LogWarning(
-        //             "Successfully created OS Font."
-        //         );
-        //     }
-        //     return TMP_FontAsset.CreateFontAsset(
-        //         font,
-        //         pointSize,
-        //         atlasPadding,
-        //         atlasRenderMode,
-        //         atlasWidth,
-        //         atlasHeight
-        //     );
-        // }
+        public static TMP_FontAsset CreateFontAssetFromOSFont(
+            string installedFontName,
+            string fontName,
+            string fontVersion,
+            float scale,
+            float ascentLineOffset,
+            float descentLineOffset,
+            float lineHeightOffset,
+            float pointSize,
+            int atlasWidth,
+            int atlasHeight,
+            int atlasPadding,
+            bool singleAtlas,
+            GlyphRenderMode atlasRenderMode,
+            string installedFontStyleName = "Regular"
+        )
+        {
+            if (
+                string.IsNullOrEmpty(installedFontName)
+                || !FontEngine.TryGetSystemFontReference(
+                    installedFontName,
+                    installedFontStyleName,
+                    out FontReference fontReference
+                )
+            )
+            {
+                return null;
+            }
+            var fontAsset = TMP_FontAsset.CreateFontAsset(
+                fontReference.filePath,
+                fontReference.faceIndex,
+                (int)pointSize,
+                atlasPadding,
+                atlasRenderMode,
+                atlasWidth,
+                atlasHeight,
+                AtlasPopulationMode.DynamicOS,
+                !singleAtlas
+            );
+            fontAsset.name = fontName;
+            fontAsset.version = fontVersion;
+            var faceInfo = fontAsset.faceInfo;
+            faceInfo.scale = scale;
+            faceInfo.ascentLine += ascentLineOffset;
+            faceInfo.descentLine += descentLineOffset;
+            faceInfo.lineHeight = faceInfo.ascentLine - faceInfo.descentLine;
+            faceInfo.lineHeight += lineHeightOffset;
+            fontAsset.faceInfo = faceInfo;
+            fontAsset.ReadFontAssetDefinition();
+            return fontAsset;
+        }
 
         public static void WriteFontAssetDiskCache(
             string cacheFolder,
@@ -369,6 +356,7 @@ namespace WKLocalizationLoader.FontFactory
             List<GlyphInfo> glyphInfos,
             FilterMode textureFilterMode,
             GlyphPackingMode glyphPackingMode,
+            FontFaceHandle fontFaceHandle,
             out int totalRenderedCount
         )
         {
@@ -386,6 +374,7 @@ namespace WKLocalizationLoader.FontFactory
                     glyphInfos,
                     textureFilterMode,
                     glyphPackingMode,
+                    fontFaceHandle,
                     out int renderedCount,
                     glyphInfoIndex,
                     atlases.Count
@@ -403,6 +392,7 @@ namespace WKLocalizationLoader.FontFactory
             List<GlyphInfo> glyphInfos,
             FilterMode textureFilterMode,
             GlyphPackingMode glyphPackingMode,
+            FontFaceHandle fontFaceHandle,
             out int renderedCount,
             int startGlyphInfoIndex = 0,
             int atlasIndex = 0
@@ -439,6 +429,7 @@ namespace WKLocalizationLoader.FontFactory
                 var glyphInfo = glyphInfos[glyphInfoIndex];
                 if (
                     FontEngine.TryAddGlyphToTexture(
+                        fontFaceHandle,
                         glyphInfo.GlyphInstance.index,
                         fontAsset.atlasPadding,
                         glyphPackingMode,

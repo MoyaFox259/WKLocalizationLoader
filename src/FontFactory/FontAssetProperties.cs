@@ -12,7 +12,11 @@ namespace WKLocalizationLoader.FontFactory
         public string FileName;
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-        [DefaultValue("")]
+        [DefaultValue(FontLoadingMethod.FromCacheOrFile)]
+        public FontLoadingMethod LoadingMethod;
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
+        [DefaultValue(null)]
         public string FontName;
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
@@ -36,15 +40,15 @@ namespace WKLocalizationLoader.FontFactory
         public float LineHeightOffset;
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-        [DefaultValue(64)]
-        public int PointSize;
+        [DefaultValue(64f)]
+        public float PointSize;
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-        [DefaultValue(4096)]
+        [DefaultValue(1024)]
         public int AtlasWidth;
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-        [DefaultValue(4096)]
+        [DefaultValue(1024)]
         public int AtlasHeight;
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
@@ -54,13 +58,6 @@ namespace WKLocalizationLoader.FontFactory
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
         [DefaultValue(false)]
         public bool SingleAtlas;
-
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
-        [DefaultValue("")]
-        public string ShaderName;
-
-        // [DefaultValue("")]
-        // public string DefaultOSFont;
 
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
         [DefaultValue(GlyphLoadFlags.LOAD_DEFAULT)]
@@ -78,41 +75,34 @@ namespace WKLocalizationLoader.FontFactory
         [DefaultValue(GlyphRenderMode.SDFAA)]
         public GlyphRenderMode AtlasRenderMode;
 
-        public void Deconstruct(
-            out string fontName,
-            out string fontVersion,
-            out float scale,
-            out float ascentLineOffset,
-            out float descentLineOffset,
-            out float lineHeightOffset,
-            out int pointSize,
-            out int atlasWidth,
-            out int atlasHeight,
-            out int atlasPadding,
-            out bool singleAtlas,
-            out string shaderName,
-            out GlyphLoadFlags glyphLoadFlags,
-            out FilterMode textureFilterMode,
-            out GlyphPackingMode glyphPackingMode,
-            out GlyphRenderMode atlasRenderMode
-        )
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
+        [DefaultValue(null)]
+        public string ShaderName;
+
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
+        [DefaultValue(null)]
+        public string CharactersToRender;
+
+        public string GetFontAssetHashString(int length = 6) =>
+            HashCalculator.GetHashString(this, length);
+
+        public string GetFontAssetTemplateHashString(int length = 6)
         {
-            fontName = FontName;
-            fontVersion = FontVersion;
-            scale = Scale;
-            ascentLineOffset = AscentLineOffset;
-            descentLineOffset = DescentLineOffset;
-            lineHeightOffset = LineHeightOffset;
-            pointSize = PointSize;
-            atlasWidth = AtlasWidth;
-            atlasHeight = AtlasHeight;
-            atlasPadding = AtlasPadding;
-            singleAtlas = SingleAtlas;
-            shaderName = ShaderName;
-            glyphLoadFlags = FontGlyphLoadFlags;
-            textureFilterMode = AtlasTextureFilterMode;
-            glyphPackingMode = AtlasGlyphPackingMode;
-            atlasRenderMode = AtlasRenderMode;
+            var data = (
+                FileName,
+                LoadingMethod,
+                PointSize,
+                AtlasWidth,
+                AtlasHeight,
+                AtlasPadding,
+                SingleAtlas,
+                FontGlyphLoadFlags,
+                AtlasTextureFilterMode,
+                AtlasGlyphPackingMode,
+                AtlasRenderMode,
+                CharactersToRender
+            );
+            return HashCalculator.GetHashString(data, length);
         }
     }
 }

@@ -3,20 +3,79 @@
     "BANK: {runRoaches}": "BANK: {runRoaches}[GP]"
   },
   "BadgeTitles": {
-    "Shortcut Unlocked": "Shortcut Unlocked[GP]",
     "ARTIFACT OBTAINED": "ARTIFACT OBTAINED[GP]",
-    "INVENTORY UPGRADED": "INVENTORY UPGRADED[GP]"
+    "INVENTORY UPGRADED": "INVENTORY UPGRADED[GP]",
+    "Shortcut Unlocked": "Shortcut Unlocked[GP]"
   },
   "InteractionHints": {
+    "<color=grey>A card reader.": "<color=grey>A card reader.[GP]",
     "<color=grey>It's missing a handwheel.": "<color=grey>It's missing a handwheel.[GP]"
+  },
+  "RadioInactiveTexts": {
+    "No Signal": "No Signal[GP]",
+    "No Station": "No Station[GP]",
+    "Signal Lost": "Signal Lost[GP]",
+    "Off": "Off[GP]"
+  },
+  "RadioStationNames": {
+    "buddyFM": "buddyFM[GP]",
+    "chimneyFM": "chimneyFM[GP]",
+    "DP17-FM": "DP17-FM[GP]",
+    "HB17-FM": "HB17-FM[GP]",
+    "JACK-FM": "JACK-FM[GP]",
+    "OTSR-FM": "OTSR-FM[GP]",
+    "STOW": "STOW[GP]",
+    "TRAN-FM": "TRAN-FM[GP]",
+    "VOID-FM": "VOID-FM[GP]",
+    "19fm": "19fm[GP]",
+    "testFM": "testFM[GP]"
+  },
+  "RadioTrackNames": {
+    "Abyss Stares Back (OST)": "Abyss Stares Back (OST)[GP]",
+    "Crawlspace 99 (OST)": "Crawlspace 99 (OST)[GP]",
+    "Crematorium (OST)": "Crematorium (OST)[GP]",
+    "Habitat Inhumanity (OST)": "Habitat Inhumanity (OST)[GP]",
+    "harvest": "harvest[GP]",
+    "harvester": "harvester[GP]",
+    "Headspace (OST)": "Headspace (OST)[GP]",
+    "Lockdown (OST)": "Lockdown (OST)[GP]",
+    "morgue": "morgue[GP]",
+    "Not A Place of Honor (OST)": "Not A Place of Honor (OST)[GP]",
+    "pipe": "pipe[GP]",
+    "silly": "silly[GP]",
+    "static-1": "static-1[GP]",
+    "static-2": "static-2[GP]",
+    "static-3": "static-3[GP]",
+    "static-4": "static-4[GP]",
+    "static-5": "static-5[GP]",
+    "static-6": "static-6[GP]",
+    "static-7": "static-7[GP]",
+    "static-8": "static-8[GP]",
+    "static-9": "static-9[GP]",
+    "Substructure Reprise (OST)": "Substructure Reprise (OST)[GP]",
+    "White Knuckle": "White Knuckle[GP]"
+  },
+  "CoreEraserSequenceTexts": {
+    "ERASER OFFLINE": "ERASER OFFLINE[GP]",
+    "PRIME?": "PRIME?[GP]",
+    "AWAITING INPUT": "AWAITING INPUT[GP]",
+    "POWERING UP": "POWERING UP[GP]",
+    "EMERGENCY: CONDUIT OVERLOAD": "EMERGENCY: CONDUIT OVERLOAD[GP]",
+    "WARNING: DISCHARGE IMMINENT": "WARNING: DISCHARGE IMMINENT[GP]",
+    "ERROR": "ERROR[GP]",
+    "ERROR: 551c": "ERROR: 551c[GP]",
+    "ERROR: 105": "ERROR: 105[GP]",
+    "FIRE": "FIRE[GP]"
   },
   "ScoreTrackerTemplate": "Score: {score}[GP]",
   "HighScoreTrackerTemplate": "High Score: {highScore}[GP]",
   "DistanceTrackerTemplate": "Climb Distance: {distance}[GP]",
   "SpeedTrackerTemplate": "Climb Speed: {speed}[GP]",
-  "ForlornGatewayDoorPoweredText": "POWERED[GP]",
   "VendorUnavailableText": "UNAVAILABLE[GP]",
   "VendorCostTemplate": "Cost:{cost} Bank:{balance}[GP]",
-  "VendorPurchasedText": "THANK YOU FOR YOUR PURCHASE[GP]"
+  "VendorPurchasedText": "THANK YOU FOR YOUR PURCHASE[GP]",
+  "RadioPlayingStationTemplate": "{frequency} - {stationName}[GP]",
+  "RadioPlayingTrackTemplate": "{frequency} - {stationName} - {trackName}[GP]",
+  "ForlornGatewayDoorPoweredText": "POWERED[GP]"
 }
 

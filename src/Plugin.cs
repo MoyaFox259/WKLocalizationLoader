@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Collections.Generic;
@@ -13,20 +14,23 @@ namespace WKLocalizationLoader
     [BepInPlugin(
         "mimimi-turret.wk-localization-loader",
         "WKLocalizationLoader",
-        "0.7.0"
+        "0.8.0"
     )]
     [BepInProcess("White Knuckle.exe")]
     public class Plugin : BaseUnityPlugin
     {
         private ConfigEntry<string> _languageFolder;
+        private ConfigEntry<bool> _enableAutoDetection;
         private ConfigEntry<int> _maxScanDepth;
         private ConfigEntry<bool> _skipTranslationPatching;
         private ConfigEntry<string> _allowAllModulesOnUnsupportedGameVersion;
 
         public static new ManualLogSource Logger;
 
-        public string SupportedGameVersion => "0.62";
+        public string SupportedGameVersion => "0.71";
         public string LanguageFolder => _languageFolder?.Value;
+        public bool EnableAutoDetection =>
+            _enableAutoDetection?.Value ?? true;
         public int MaxScanDepth => _maxScanDepth?.Value ?? 5;
         public bool SkipTranslationPatching =>
             _skipTranslationPatching?.Value ?? false;
@@ -70,17 +74,14 @@ namespace WKLocalizationLoader
             + "* StaticTexts.json\n"
             + "* FontAssets.json\n"
             + "* Fonts\\\n"
-            + "* Licenses\\ (licenses of the fonts, etc.)\n"
-            + "\n"
-            + "Leave this field empty to auto-detect a \n"
-            + "Language Folder installed in \"BepInEx\\plugins\\\".\n"
-            + "By default, the plugin will load the "
-            + "first valid Language Folder it detects.\n"
-            + "For further info, see \"MaxScanDepth\" below or plugin wiki.";
+            + "* Licenses\\ (licenses of the fonts, etc.)";
 
-        private string _maxScanDepthDescription =>
-            "Limits the directory depth "
-            + "when auto-detecting Language Folders.\n"
+        private string _enableAutoDetectionDescription =>
+            "When the mod fails to load the \"LanguageFolder\" "
+            + "on game launch,\n"
+            + "it will attempt to auto-detect Language Folders\n"
+            + "installed in \"BepInEx\\plugins\\\",\n"
+            + "and load the first Language Folder it detects.\n"
             + "\n"
             + "A Language Folder is detected "
             + "when it contains the following file:\n"
@@ -88,6 +89,11 @@ namespace WKLocalizationLoader
             + "Note: This file is for auto-detection purpose only.\n"
             + "It does not store any actual information or data.\n"
             + "\n"
+            + "Set this to \"false\" to disable the auto-detection.";
+
+        private string _maxScanDepthDescription =>
+            "Limits the directory depth "
+            + "when auto-detecting Language Folders.\n"
             + "Scanning will start from \"BepInEx\\plugins\\\" "
             + "where the directory depth is 0.";
 
@@ -133,30 +139,32 @@ namespace WKLocalizationLoader
                     : _unsupportedGameVersionWarning;
                 Logger.LogWarning(warning);
             }
-            Initialize();
-            if (string.IsNullOrWhiteSpace(LanguageFolder))
-            {
-                Logger.LogFatal("Failed to auto-detect Language Folders.");
-                return;
-            }
+            InitializeConfigs();
+            InitializeLanguageFolder();
             FileManager.Initialize(this);
             ConfigManager.Initialize(this);
             ModuleManager.Initialize(this);
-            ResourceLoader.Initialize(this);
-            CacheManager.Initialize(this);
+            ResourceManager.Initialize();
+            CacheManager.Initialize();
             var moduleClasses = LoadAllModules();
             if (SkipTranslationPatching) return;
             ApplyHarmonyPatches(moduleClasses);
             ApplyScriptableObjectPatches(moduleClasses);
         }
 
-        public void Initialize()
+        public void InitializeConfigs()
         {
             _languageFolder = Config.Bind<string>(
                 "General",
                 "LanguageFolder",
                 "",
                 _languageFolderDescription
+            );
+            _enableAutoDetection = Config.Bind<bool>(
+                "General",
+                "EnableAutoDetection",
+                true,
+                _enableAutoDetectionDescription
             );
             _maxScanDepth = Config.Bind<int>(
                 "General",
@@ -179,12 +187,29 @@ namespace WKLocalizationLoader
                     _allowAllModulesOnUnsupportedGameVersionDescription
                 );
             }
-            if (!string.IsNullOrWhiteSpace(LanguageFolder)) return;
+        }
+
+        public void InitializeLanguageFolder()
+        {
+            if (!string.IsNullOrWhiteSpace(LanguageFolder))
+            {
+                var languageFolderPath = Path.Combine(
+                    Paths.PluginPath,
+                    LanguageFolder
+                );
+                if (Directory.Exists(languageFolderPath)) return;
+            }
+            if (!EnableAutoDetection) return;
             var languageFolders = LanguageScanner.Scan(MaxScanDepth, Logger);
+            if (languageFolders.Count == 0)
+            {
+                Logger.LogFatal("Failed to auto-detect Language Folders.");
+                return;
+            }
             Logger.LogInfo(
                 "Loading the first valid Language Folder detected by default."
             );
-            _languageFolder.Value = languageFolders?.FirstOrDefault();
+            _languageFolder.Value = languageFolders.FirstOrDefault();
         }
 
         public bool CheckSupportedGameVersion() =>

@@ -437,10 +437,7 @@ namespace WKLocalizationLoader.Modules
             ref string desc
         )
         {
-            if (!IsEnabled || title != "ROACHES BANKED")
-            {
-                return;
-            }
+            if (!IsEnabled || title != "ROACHES BANKED") return;
             title = PopupRoachBankedTitle ?? "ROACHES BANKED";
             if (
                 desc.StartsWith("Banked ")
@@ -473,10 +470,7 @@ namespace WKLocalizationLoader.Modules
             ref string desc
         )
         {
-            if (!IsEnabled || title != "WIN BONUS")
-            {
-                return;
-            }
+            if (!IsEnabled || title != "WIN BONUS") return;
             title = PopupCreditWonTitle ?? "WIN BONUS";
             if (
                 desc.EndsWith(" Facility Credits Added")
@@ -664,7 +658,7 @@ namespace WKLocalizationLoader.Modules
                 {
                     if (score.id == "reviveloss")
                     {
-                        reviveLoss = score.multiplier;
+                        reviveLoss = score.bonusMultiplier;
                         continue;
                     }
                     scoreWindow.PlayTickSound();
