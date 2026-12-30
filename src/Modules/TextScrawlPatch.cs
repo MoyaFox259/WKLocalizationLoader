@@ -10,19 +10,10 @@ namespace WKLocalizationLoader.Modules
     public class TextScrawlPatch : TemplateTranslator<TextScrawlPatch>
     {
         [JsonProperty]
-        public static Dictionary<string, string> ScrawlTextTemplates;
+        public static TemplateTranslations ScrawlTextTemplates;
 
-        [JsonIgnore]
-        public static TemplateTranslations ScrawlTemplates;
         [JsonIgnore]
         public static TextScrawlPatchSettings ModuleSettings;
-
-        [OnDeserialized]
-        private void OnDeserialized(StreamingContext _)
-        {
-            if (!IsEnabled) return;
-            ScrawlTemplates = new TemplateTranslations(ScrawlTextTemplates);
-        }
 
         [HarmonyPrefix]
         [HarmonyPatch(
@@ -32,7 +23,7 @@ namespace WKLocalizationLoader.Modules
         public static void Prefix_TextScrawl_ShowText(ref string s)
         {
             if (!IsEnabled) return;
-            s = GetTemplateTranslation(ScrawlTemplates, s);
+            s = GetTemplateTranslation(ScrawlTextTemplates, s);
         }
     }
 }

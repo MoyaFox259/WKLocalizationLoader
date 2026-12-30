@@ -15,48 +15,9 @@ namespace WKLocalizationLoader.FontFactory
     {
         public static Font CreateFont(
             string filePath,
-            string characters,
-            FontProperties fontProperties,
-            ManualLogSource logger = null
-        )
-        {
-            var (
-                fontName,
-                pointSize,
-                verticalOffset,
-                atlasWidth,
-                atlasHeight,
-                atlasPadding,
-                shaderName,
-                glyphLoadFlags,
-                textureFilterMode,
-                glyphPackingMode,
-                atlasRenderMode
-            )
-            = fontProperties;
-            return FontBuilder.CreateFont(
-                filePath,
-                fontName,
-                characters,
-                pointSize,
-                verticalOffset,
-                atlasWidth,
-                atlasHeight,
-                atlasPadding,
-                shaderName,
-                glyphLoadFlags,
-                textureFilterMode,
-                glyphPackingMode,
-                atlasRenderMode,
-                logger
-            );
-        }
-
-        public static Font CreateFont(
-            string filePath,
             string fontName,
             string characters,
-            int pointSize,
+            float pointSize,
             float verticalOffset,
             int atlasWidth,
             int atlasHeight,
@@ -79,7 +40,9 @@ namespace WKLocalizationLoader.FontFactory
             if (
                 FontEngine.LoadFontFace(
                     filePath,
-                    pointSize
+                    pointSize,
+                    0,
+                    out FontFaceHandle fontFaceHandle
                 )
                 != FontEngineError.Success
             )
@@ -107,6 +70,7 @@ namespace WKLocalizationLoader.FontFactory
                 textureFilterMode,
                 glyphPackingMode,
                 atlasRenderMode,
+                fontFaceHandle,
                 out int renderedCount,
                 out List<CharacterInfo> characterInfos
             );
@@ -120,13 +84,41 @@ namespace WKLocalizationLoader.FontFactory
                 return null;
             }
             var font = new Font();
+            font.name = fontName;
             logger?.LogInfo("[5/7] Populating CharacterInfos.");
             font.characterInfo = characterInfos.ToArray();
             logger?.LogInfo("[6/7] Adding Material.");
             AddMaterial(font, atlas, shaderName);
             logger?.LogInfo("[7/7] Finalizing.");
-            font.name = fontName;
             FontEngine.UnloadFontFace();
+            return font;
+        }
+
+        public static Font CreateFontVariant(
+            Font templateFont,
+            string fontName,
+            float verticalOffset,
+            string shaderName
+        )
+        {
+            if (templateFont is null) return null;
+            var font = UnityEngine.Object.Instantiate(templateFont);
+            font.name = fontName;
+            var characterInfos = font.characterInfo;
+            for (
+                var characterIndex = 0;
+                characterIndex < characterInfos.Length;
+                characterIndex++
+            )
+            {
+                var characterInfo = characterInfos[characterIndex];
+                characterInfo.minY += (int)verticalOffset;
+                characterInfo.maxY += (int)verticalOffset;
+                characterInfos[characterIndex] = characterInfo;
+            }
+            font.characterInfo = characterInfos;
+            var atlas = templateFont.material.mainTexture as Texture2D;
+            AddMaterial(font, atlas, shaderName);
             return font;
         }
 
@@ -173,24 +165,28 @@ namespace WKLocalizationLoader.FontFactory
                 return null;
             }
             var font = new Font();
+            font.name = fontName;
             logger?.LogInfo("[3/5] Populating CharacterInfos.");
             font.characterInfo = characterInfos;
             logger?.LogInfo("[4/5] Adding Material.");
             AddMaterial(font, atlas, shaderName);
             logger?.LogInfo("[5/5] Finalizing.");
-            font.name = fontName;
             return font;
         }
 
         public static Font CreateFontFromOSFont(
-            FontProperties fontProperties
+            string installedFontName,
+            string fontName
         )
-        => string.IsNullOrEmpty(fontProperties.DefaultOSFont)
-            ? null
-            : Font.CreateDynamicFontFromOSFont(
-                fontProperties.DefaultOSFont,
+        {
+            if (string.IsNullOrEmpty(installedFontName)) return null;
+            var font = Font.CreateDynamicFontFromOSFont(
+                installedFontName,
                 12
             );
+            font.name = fontName;
+            return font;
+        }
 
         public static void WriteFontDiskCache(
             string cacheFolder,
@@ -259,7 +255,7 @@ namespace WKLocalizationLoader.FontFactory
 
         public static Texture2D RenderGlyphsToAtlas(
             List<GlyphInfo> glyphInfos,
-            int pointSize,
+            float pointSize,
             float verticalOffset,
             int atlasWidth,
             int atlasHeight,
@@ -267,6 +263,7 @@ namespace WKLocalizationLoader.FontFactory
             FilterMode textureFilterMode,
             GlyphPackingMode glyphPackingMode,
             GlyphRenderMode atlasRenderMode,
+            FontFaceHandle fontFaceHandle,
             out int renderedCount,
             out List<CharacterInfo> characterInfos
         )
@@ -294,6 +291,7 @@ namespace WKLocalizationLoader.FontFactory
             {
                 if (
                     FontEngine.TryAddGlyphToTexture(
+                        fontFaceHandle,
                         glyphInfo.GlyphInstance.index,
                         atlasPadding,
                         glyphPackingMode,
@@ -398,7 +396,6 @@ namespace WKLocalizationLoader.FontFactory
                 ?? Shader.Find("UI/Default");
             var material = new Material(shader);
             material.mainTexture = atlas;
-            material.color = Color.white;
             font.material = material;
         }
 

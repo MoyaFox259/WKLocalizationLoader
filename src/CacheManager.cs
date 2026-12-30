@@ -1,10 +1,6 @@
 using System;
-using System.IO;
-using System.Linq;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 using BepInEx;
 using BepInEx.Logging;
 using UnityEngine;
@@ -15,236 +11,63 @@ namespace WKLocalizationLoader
 {
     public static class CacheManager
     {
-        private static JsonSerializerSettings _jsonSerializerSettings;
         private static Dictionary<string, Font> _fontCache;
+        private static Dictionary<string, FontTemplate> _fontTemplateCache;
         private static Dictionary<string, TMP_FontAsset> _fontAssetCache;
+        private static Dictionary<string, FontAssetTemplate>
+            _fontAssetTemplateCache;
         private static Dictionary<(string, RegexOptions), Regex> _regexCache;
         private static Dictionary<string, TextAsset> _textAssetCache;
-        private static Plugin _plugin;
-        private static ManualLogSource _logger;
 
-        public static void Initialize(Plugin plugin)
+        public static void Initialize()
         {
-            _jsonSerializerSettings = new JsonSerializerSettings()
-            {
-                ContractResolver = new DefaultContractResolver()
-                {
-                    NamingStrategy = new DefaultNamingStrategy()
-                },
-                Formatting = Formatting.Indented,
-                TypeNameHandling = TypeNameHandling.None,
-                NullValueHandling = NullValueHandling.Ignore,
-                MissingMemberHandling = MissingMemberHandling.Ignore,
-                ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
-            };
             _fontCache = new Dictionary<string, Font>();
+            _fontTemplateCache = new Dictionary<string, FontTemplate>();
             _fontAssetCache = new Dictionary<string, TMP_FontAsset>();
-            if (plugin is null) return;
-            _plugin = plugin;
-            var loggerName = _plugin.Info.Metadata.Name + "/CacheManager";
-            _logger = BepInEx.Logging.Logger.CreateLogSource(loggerName);
+            _fontAssetTemplateCache =
+                new Dictionary<string, FontAssetTemplate>();
         }
 
-        public static void AddFontToMemoryCache(string hash, Font font)
-        {
-            _fontCache ??= new Dictionary<string, Font>();
-            if (string.IsNullOrWhiteSpace(hash) || font is null) return;
-            _fontCache[hash] = font;
-        }
+        public static void RegisterFont(string hash, Font font) =>
+            RegisterEntry<Font>(ref _fontCache, hash, font);
 
-        public static Font GetFontFromMemoryCache(string hash)
-        {
-            if (
-                !string.IsNullOrWhiteSpace(hash)
-                && _fontCache != null
-                && _fontCache.TryGetValue(hash, out Font font)
-            )
-            {
-                return font;
-            }
-            return null;
-        }
+        public static Font GetFont(string hash) =>
+            GetEntry<Font>(_fontCache, hash);
 
-        public static Font CreateFontFromDiskCache(string hash)
-        {
-            if (
-                string.IsNullOrWhiteSpace(hash)
-                || _jsonSerializerSettings is null
-            )
-            {
-                return null;
-            }
-            Font font = null;
-            try
-            {
-                if (
-                    FileManager.TryGetFontCachePaths(
-                        hash,
-                        out string cacheDataPath,
-                        out string atlasPath
-                    )
-                )
-                {
-                    font = FontBuilder.CreateFontFromDiskCache(
-                        cacheDataPath,
-                        atlasPath,
-                        _jsonSerializerSettings,
-                        _logger
-                    );
-                }
-            }
-            catch (Exception e)
-            {
-                _logger?.LogWarning(
-                    "An error occurred while creating Font "
-                    + $"(hash: {hash}) from disk cache."
-                );
-                _logger?.LogWarning(e.Message);
-                font = null;
-            }
-            return font;
-        }
+        public static void RegisterFontTemplate(
+            string hash,
+            FontTemplate fontTemplate
+        )
+        => RegisterEntry<FontTemplate>(
+            ref _fontTemplateCache,
+            hash,
+            fontTemplate
+        );
 
-        public static void WriteFontDiskCache(string hash, Font font)
-        {
-            if (
-                string.IsNullOrWhiteSpace(hash)
-                || font is null
-                || _jsonSerializerSettings is null
-            )
-            {
-                return;
-            }
-            try
-            {
-                var cacheFolder = Path.Combine(
-                    FileManager.FontCacheFolder,
-                    hash
-                );
-                FontBuilder.WriteFontDiskCache(
-                    cacheFolder,
-                    font,
-                    _jsonSerializerSettings,
-                    _logger
-                );
-            }
-            catch (Exception e)
-            {
-                _logger?.LogWarning(
-                    "An error occurred while writing Font "
-                    + $"(hash: {hash}) cache to disk."
-                );
-                _logger?.LogWarning(e.Message);
-            }
-        }
+        public static FontTemplate GetFontTemplate(string hash) =>
+            GetEntry<FontTemplate>(_fontTemplateCache, hash);
 
-        public static void AddFontAssetToMemoryCache(
+        public static void RegisterFontAsset(
             string hash,
             TMP_FontAsset fontAsset
         )
-        {
-            _fontAssetCache ??= new Dictionary<string, TMP_FontAsset>();
-            if (string.IsNullOrWhiteSpace(hash) || fontAsset is null) return;
-            _fontAssetCache[hash] = fontAsset;
-        }
+        => RegisterEntry<TMP_FontAsset>(ref _fontAssetCache, hash, fontAsset);
 
-        public static TMP_FontAsset GetFontAssetFromMemoryCache(string hash)
-        {
-            if (
-                !string.IsNullOrWhiteSpace(hash)
-                && _fontAssetCache != null
-                && _fontAssetCache.TryGetValue(
-                    hash,
-                    out TMP_FontAsset fontAsset
-                )
-            )
-            {
-                return fontAsset;
-            }
-            return null;
-        }
+        public static TMP_FontAsset GetFontAsset(string hash) =>
+            GetEntry<TMP_FontAsset>(_fontAssetCache, hash);
 
-        public static TMP_FontAsset CreateFontAssetFromDiskCache(string hash)
-        {
-            if (
-                string.IsNullOrWhiteSpace(hash)
-                || _jsonSerializerSettings is null
-            )
-            {
-                return null;
-            }
-            TMP_FontAsset fontAsset = null;
-            try
-            {
-                if (
-                    FileManager.TryGetFontAssetCachePaths(
-                        hash,
-                        out string cacheDataPath,
-                        out IEnumerable<PathMatchResult> atlasPathMatches
-                    )
-                )
-                {
-                    var atlasPaths = atlasPathMatches
-                        .OrderBy(
-                            p => int.Parse(p.MatchResult.Groups[1].Value)
-                        )
-                        .Select(p => p.Path)
-                        .ToList();
-                    fontAsset = FontAssetBuilder.CreateFontAssetFromDiskCache(
-                        cacheDataPath,
-                        atlasPaths,
-                        _jsonSerializerSettings,
-                        _logger
-                    );
-                }
-            }
-            catch (Exception e)
-            {
-                _logger?.LogWarning(
-                    "An error occurred while creating FontAsset "
-                    + $"(hash: {hash}) from disk cache."
-                );
-                _logger?.LogWarning(e.Message);
-                fontAsset = null;
-            }
-            return fontAsset;
-        }
-
-        public static void WriteFontAssetDiskCache(
+        public static void RegisterFontAssetTemplate(
             string hash,
-            TMP_FontAsset fontAsset
+            FontAssetTemplate fontAssetTemplate
         )
-        {
-            if (
-                string.IsNullOrWhiteSpace(hash)
-                || fontAsset is null
-                || _jsonSerializerSettings is null
-            )
-            {
-                return;
-            }
-            try
-            {
-                var cacheFolder = Path.Combine(
-                    FileManager.FontAssetCacheFolder,
-                    hash
-                );
-                FontAssetBuilder.WriteFontAssetDiskCache(
-                    cacheFolder,
-                    fontAsset,
-                    _jsonSerializerSettings,
-                    _logger
-                );
-            }
-            catch (Exception e)
-            {
-                _logger?.LogWarning(
-                    "An error occurred while writing FontAsset "
-                    + $"(hash: {hash}) cache to disk."
-                );
-                _logger?.LogWarning(e.Message);
-            }
-        }
+        => RegisterEntry<FontAssetTemplate>(
+            ref _fontAssetTemplateCache,
+            hash,
+            fontAssetTemplate
+        );
+
+        public static FontAssetTemplate GetFontAssetTemplate(string hash) =>
+            GetEntry<FontAssetTemplate>(_fontAssetTemplateCache, hash);
 
         public static Regex GetOrCreateRegex(
             string pattern,
@@ -277,6 +100,33 @@ namespace WKLocalizationLoader
             textAsset = new TextAsset(text);
             _textAssetCache[text] = textAsset;
             return textAsset;
+        }
+
+        public static void RegisterEntry<TEntry>(
+            ref Dictionary<string, TEntry> lookup,
+            string hash,
+            TEntry entry
+        )
+        {
+            lookup ??= new Dictionary<string, TEntry>();
+            if (string.IsNullOrWhiteSpace(hash) || entry is null) return;
+            lookup[hash] = entry;
+        }
+
+        public static TEntry GetEntry<TEntry>(
+            Dictionary<string, TEntry> lookup,
+            string hash
+        )
+        {
+            if (
+                !string.IsNullOrWhiteSpace(hash)
+                && lookup != null
+                && lookup.TryGetValue(hash, out TEntry entry)
+            )
+            {
+                return entry;
+            }
+            return default(TEntry);
         }
     }
 }

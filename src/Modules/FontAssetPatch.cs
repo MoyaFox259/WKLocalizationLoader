@@ -22,7 +22,7 @@ namespace WKLocalizationLoader.Modules
         public static Dictionary<string, List<FontAssetProperties>>
             CustomFontAssets;
         [JsonProperty]
-        public static string CharactersToRender;
+        public static string DefaultCharactersToRender;
 
         [JsonIgnore]
         public static ValueCollection<string, TMP_FontAsset>
@@ -31,17 +31,14 @@ namespace WKLocalizationLoader.Modules
         [OnDeserialized]
         private void OnDeserialized(StreamingContext _)
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled || CustomFontAssets is null) return;
             foreach (var item in CustomFontAssets)
             {
-                var targetFontAssetName = item.Key;
-                var customFontAssetPropertiesList = item.Value;
-                foreach (var customFontAssetProperties in customFontAssetPropertiesList)
+                foreach (var fontAssetProperties in item.Value)
                 {
-                    CreateAndRegisterFallbackFontAsset(
-                        targetFontAssetName,
-                        customFontAssetProperties
-                    );
+                    var fontAsset = LoadFontAsset(fontAssetProperties);
+                    if (fontAsset is null) continue;
+                    RegisterFallbackFontAsset(item.Key, fontAsset);
                 }
             }
         }
@@ -111,24 +108,119 @@ namespace WKLocalizationLoader.Modules
         // {
         // }
 
-        public static void CreateAndRegisterFallbackFontAsset(
-            string targetFontAssetName,
-            FontAssetProperties fallbackFontAssetProperties
+        public static TMP_FontAsset LoadFontAsset(
+            FontAssetProperties fontAssetProperties
         )
         {
-            if (
-                ResourceLoader.TryGetOrCreateFontAsset(
-                    CharactersToRender,
-                    fallbackFontAssetProperties,
-                    out TMP_FontAsset fallbackFontAsset,
-                    ModuleSettings.SaveFontAssetCacheOnDisk
-                )
-            )
+            if (fontAssetProperties is null) return null;
+            TMP_FontAsset fontAsset = null;
+            fontAssetProperties.CharactersToRender ??=
+                DefaultCharactersToRender;
+            fontAssetProperties.FontName ??=
+                "FallbackFontAsset - " + fontAssetProperties.FileName;
+            var fontAssetHash = fontAssetProperties.GetFontAssetHashString();
+            var fontAssetTemplateHash = "";
+            var loadingMethod = fontAssetProperties.LoadingMethod;
+            var registerFontAssetCache = false;
+            var registerFontAssetTemplateCache = false;
+            var writeFontAssetDiskCache = false;
+            var makeAtlasesNonReadable = false;
+            LoadFromCache();
+            if (fontAsset != null) return Finish();
+            LoadFromTemplate();
+            if (fontAsset != null) return Finish();
+            switch (loadingMethod)
             {
-                RegisterFallbackFontAsset(
-                    targetFontAssetName,
-                    fallbackFontAsset
-                );
+                case FontLoadingMethod.FromCacheOrFile:
+                    LoadFromDiskCacheOrFile();
+                    break;
+                case FontLoadingMethod.FromFile:
+                    LoadFromFile();
+                    break;
+                case FontLoadingMethod.FromCache:
+                    LoadFromDiskCache();
+                    break;
+                case FontLoadingMethod.FromOS:
+                    LoadFromOS();
+                    break;
+                default:
+                    break;
+            };
+            return Finish();
+            void LoadFromCache()
+            {
+                fontAsset = CacheManager.GetFontAsset(fontAssetHash);
+                registerFontAssetCache = fontAsset is null;
+            }
+            void LoadFromTemplate()
+            {
+                if (loadingMethod == FontLoadingMethod.FromOS) return;
+                fontAssetTemplateHash = fontAssetProperties
+                    .GetFontAssetTemplateHashString();
+                fontAsset = CacheManager
+                    .GetFontAssetTemplate(fontAssetTemplateHash)
+                    ?.CreateFontAssetVariant(fontAssetProperties);
+                registerFontAssetTemplateCache = fontAsset is null;
+            }
+            void LoadFromDiskCacheOrFile()
+            {
+                LoadFromDiskCache();
+                if (fontAsset != null) return;
+                LoadFromFile();
+                writeFontAssetDiskCache =
+                    ModuleSettings.SaveFontAssetCacheOnDisk;
+            }
+            void LoadFromFile()
+            {
+                fontAsset = ResourceManager
+                    .LoadFontAssetFromFile(fontAssetProperties);
+                makeAtlasesNonReadable = true;
+            }
+            void LoadFromDiskCache()
+            {
+                fontAsset = ResourceManager
+                    .LoadFontAssetFromDiskCache(fontAssetHash);
+                makeAtlasesNonReadable = true;
+            }
+            void LoadFromOS()
+            {
+                fontAsset = ResourceManager
+                    .LoadFontAssetFromOS(fontAssetProperties);
+            }
+            void MakeAtlasNonReadable(Texture2D atlas)
+            {
+                if (atlas is null || !atlas.isReadable) return;
+                atlas.Apply(false, makeNoLongerReadable: true);
+            }
+            TMP_FontAsset Finish()
+            {
+                if (fontAsset is null) return null;
+                if (registerFontAssetCache)
+                {
+                    CacheManager.RegisterFontAsset(fontAssetHash, fontAsset);
+                }
+                if (registerFontAssetTemplateCache)
+                {
+                    CacheManager.RegisterFontAssetTemplate(
+                        fontAssetTemplateHash,
+                        new FontAssetTemplate(fontAsset, fontAssetProperties)
+                    );
+                }
+                if (writeFontAssetDiskCache)
+                {
+                    ResourceManager.WriteFontAssetDiskCache(
+                        fontAssetHash,
+                        fontAsset
+                    );
+                }
+                if (makeAtlasesNonReadable)
+                {
+                    Array.ForEach(
+                        fontAsset.atlasTextures,
+                        a => MakeAtlasNonReadable(a)
+                    );
+                }
+                return fontAsset;
             }
         }
 

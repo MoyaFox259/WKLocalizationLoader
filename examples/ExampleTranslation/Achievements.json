@@ -7,6 +7,7 @@
     "Clocking out": "Clocking out[AC]",
     "Into Her Grasp": "Into Her Grasp[AC]",
     "Escape is no longer an option.": "Escape is no longer an option.[AC]",
+    "Mutually Assured": "Mutually Assured[AC]",
     "You Shouldn't Be Here": "You Shouldn't Be Here[AC]",
     "Is This Better?": "Is This Better?[AC]",
     "It's Not Over Yet": "It's Not Over Yet[AC]",
@@ -66,9 +67,14 @@
     "Just Started Blasting": "Just Started Blasting[AC]",
     "Child of Lambda, A Hero": "Child of Lambda, A Hero[AC]",
     "Just a Scratch": "Just a Scratch[AC]",
+    "Batteries Not Included": "Batteries Not Included[AC]",
+    "Hot Pants": "Hot Pants[AC]",
+    "Power Imbalance": "Power Imbalance[AC]",
+    "Fuzzy Business": "Fuzzy Business[AC]",
     "The Ladder": "The Ladder[AC]",
     "Your Buddy!": "Your Buddy![AC]",
-    "Dont Forget Me": "Dont Forget Me[AC]"
+    "Dont Forget Me": "Dont Forget Me[AC]",
+    "Safety Measures": "Safety Measures[AC]"
   },
   "AchievementDescriptions": {
     "Finish the Tutorial.": "Finish the Tutorial.[AC]",
@@ -77,6 +83,7 @@
     "Reach The Abyss.": "Reach The Abyss.[AC]",
     "Reach The Nest.": "Reach The Nest.[AC]",
     "Reach the Core.": "Reach the Core.[AC]",
+    "Attempt to Activate the Eraser in Core.": "Attempt to Activate the Eraser in Core.[AC]",
     "Unlock the Tangled Sink Shortcut.": "Unlock the Tangled Sink Shortcut.[AC]",
     "Unlock the Expulsion Chute Shortcut.": "Unlock the Expulsion Chute Shortcut.[AC]",
     "Unlock the Rotten Duct Shortcut.": "Unlock the Rotten Duct Shortcut.[AC]",
@@ -136,9 +143,14 @@
     "Kill five denizens in five seconds with the Handgun.": "Kill five denizens in five seconds with the Handgun.[AC]",
     "Save the Mother in Roach Mode.": "Save the Mother in Roach Mode.[AC]",
     "Grind your hand in a Recycler.": "Grind your hand in a Recycler.[AC]",
+    "Force the Gantry Turret to flee in Stress Test.": "Force the Gantry Turret to flee in Stress Test.[AC]",
+    "Detonate a live grenade in your inventory.": "Detonate a live grenade in your inventory.[AC]",
+    "Loop once in Endless Core with Pitons and Beans.": "Loop once in Endless Core with Pitons and Beans.[AC]",
+    "Domesticate a Woolly Hopper.": "Domesticate a Woolly Hopper.[AC]",
     "What a Thrill": "What a Thrill[AC]",
     "Guided Buddy to Interlude: Lockdown": "Guided Buddy to Interlude: Lockdown[AC]",
-    "Love once lost, lives again?": "Love once lost, lives again?[AC]"
+    "Love once lost, lives again?": "Love once lost, lives again?[AC]",
+    "Find the Radiation Suit in Core": "Find the Radiation Suit in Core[AC]"
   }
 }
 

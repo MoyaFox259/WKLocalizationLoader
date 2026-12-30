@@ -6,7 +6,7 @@ namespace WKLocalizationLoader
 {
     public class TemplateTranslations
     {
-        private Dictionary<string, string> _textTranslations;
+        internal Dictionary<string, string> _textTranslations;
         private Dictionary<Regex, string> _templateMappings;
         private readonly Regex _templateGroupRegex;
         private readonly Regex _escapedTemplateGroupRegex;

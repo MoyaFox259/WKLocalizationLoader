@@ -19,7 +19,7 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static Dictionary<string, FontProperties> CustomFonts;
         [JsonProperty]
-        public static string CharactersToRender;
+        public static string DefaultCharactersToRender;
 
         [JsonIgnore]
         public static Dictionary<string, Font> SubstituteFonts =
@@ -28,15 +28,12 @@ namespace WKLocalizationLoader.Modules
         [OnDeserialized]
         private void OnDeserialized(StreamingContext _)
         {
-            if (!IsEnabled) return;
+            if (!IsEnabled || CustomFonts is null) return;
             foreach (var item in CustomFonts)
             {
-                var targetFontName = item.Key;
-                var customFontProperties = item.Value;
-                CreateAndRegisterSubstituteFont(
-                    targetFontName,
-                    customFontProperties
-                );
+                var font = LoadFont(item.Value);
+                if (font is null) continue;
+                RegisterSubstituteFont(item.Key, font);
             }
         }
 
@@ -60,21 +57,106 @@ namespace WKLocalizationLoader.Modules
             }
         }
 
-        public static void CreateAndRegisterSubstituteFont(
-            string targetFontName,
-            FontProperties substituteFontProperties
-        )
+        public static Font LoadFont(FontProperties fontProperties)
         {
-            if (
-                ResourceLoader.TryGetOrCreateFont(
-                    CharactersToRender,
-                    substituteFontProperties,
-                    out Font substituteFont,
-                    ModuleSettings.SaveFontCacheOnDisk
-                )
-            )
+            if (fontProperties is null) return null;
+            Font font = null;
+            fontProperties.CharactersToRender ??= DefaultCharactersToRender;
+            fontProperties.FontName ??=
+                "SubstituteFont - " + fontProperties.FileName;
+            var fontHash = fontProperties.GetFontHashString();
+            var fontTemplateHash = "";
+            var loadingMethod = fontProperties.LoadingMethod;
+            var registerFontCache = false;
+            var registerFontTemplateCache = false;
+            var writeFontDiskCache = false;
+            var makeAtlasNonReadable = false;
+            LoadFromCache();
+            if (font != null) return Finish();
+            LoadFromTemplate();
+            if (font != null) return Finish();
+            switch (loadingMethod)
             {
-                RegisterSubstituteFont(targetFontName, substituteFont);
+                case FontLoadingMethod.FromCacheOrFile:
+                    LoadFromDiskCacheOrFile();
+                    break;
+                case FontLoadingMethod.FromFile:
+                    LoadFromFile();
+                    break;
+                case FontLoadingMethod.FromCache:
+                    LoadFromDiskCache();
+                    break;
+                case FontLoadingMethod.FromOS:
+                    LoadFromOS();
+                    break;
+                default:
+                    break;
+            };
+            return Finish();
+            void LoadFromCache()
+            {
+                font = CacheManager.GetFont(fontHash);
+                registerFontCache = font is null;
+            }
+            void LoadFromTemplate()
+            {
+                if (loadingMethod == FontLoadingMethod.FromOS) return;
+                fontTemplateHash = fontProperties.GetFontTemplateHashString();
+                font = CacheManager
+                    .GetFontTemplate(fontTemplateHash)
+                    ?.CreateFontVariant(fontProperties);
+                registerFontTemplateCache = font is null;
+            }
+            void LoadFromDiskCacheOrFile()
+            {
+                LoadFromDiskCache();
+                if (font != null) return;
+                LoadFromFile();
+                writeFontDiskCache = ModuleSettings.SaveFontCacheOnDisk;
+            }
+            void LoadFromFile()
+            {
+                font = ResourceManager.LoadFontFromFile(fontProperties);
+                makeAtlasNonReadable = true;
+            }
+            void LoadFromDiskCache()
+            {
+                font = ResourceManager.LoadFontFromDiskCache(fontHash);
+                makeAtlasNonReadable = true;
+            }
+            void LoadFromOS()
+            {
+                font = ResourceManager.LoadFontFromOS(fontProperties);
+            }
+            void MakeAtlasNonReadable(Texture2D atlas)
+            {
+                if (atlas is null || !atlas.isReadable) return;
+                atlas.Apply(false, makeNoLongerReadable: true);
+            }
+            Font Finish()
+            {
+                if (font is null) return null;
+                if (registerFontCache)
+                {
+                    CacheManager.RegisterFont(fontHash, font);
+                }
+                if (registerFontTemplateCache)
+                {
+                    CacheManager.RegisterFontTemplate(
+                        fontTemplateHash,
+                        new FontTemplate(font, fontProperties)
+                    );
+                }
+                if (writeFontDiskCache)
+                {
+                    ResourceManager.WriteFontDiskCache(fontHash, font);
+                }
+                if (makeAtlasNonReadable)
+                {
+                    var atlas = font.material.mainTexture as Texture2D;
+                    MakeAtlasNonReadable(atlas);
+                }
+                return font;
             }
         }
 

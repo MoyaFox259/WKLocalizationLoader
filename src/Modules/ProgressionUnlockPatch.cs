@@ -9,92 +9,65 @@ namespace WKLocalizationLoader.Modules
 {
     [HarmonyPatch]
     public class ProgressionUnlockPatch
-        : TextTranslator<ProgressionUnlockPatch>
+        : TextTranslator<ProgressionUnlockPatch>, IScriptableObjectPatch
     {
         [JsonProperty]
-        public static Dictionary<string, string> LogbookUnlockTitles;
+        public static Dictionary<string, string> LogbookLockedTitles;
         [JsonProperty]
-        public static Dictionary<string, string> UnlockTitles;
+        public static Dictionary<string, string> LogbookUnlockedTitles;
         [JsonProperty]
-        public static Dictionary<string, string> UnlockDescriptions;
+        public static Dictionary<string, string> LogbookUnlockedDescriptions;
+        [JsonProperty]
+        public static Dictionary<string, string> UnlockPopupTitles;
+        [JsonProperty]
+        public static Dictionary<string, string> UnlockPopupDescriptions;
         [JsonProperty]
         public static Dictionary<string, string> UnlockHints;
         [JsonProperty]
         public static Dictionary<string, string> UnlockProgressTextTemplates;
-        [JsonProperty]
-        public static string LogbookUnlockedDescription;
-        [JsonProperty]
-        public static string LogbookRedactedTitle;
 
         [JsonIgnore]
         public static ProgressionUnlockPatchSettings ModuleSettings;
 
-        [HarmonyPostfix]
-        [HarmonyPatch(
-            typeof(ProgressionUnlock),
-            nameof(ProgressionUnlock.CheckUnlock)
-        )]
-        public static void Postfix_ProgressionUnlock_CheckUnlock(
-            ProgressionUnlock __instance
-        )
+        public static void PatchScriptableObjects()
         {
             if (!IsEnabled) return;
-            __instance.unlockLogDescription = GetTextTranslation(
-                LogbookUnlockTitles,
-                __instance.unlockLogDescription
-            );
-            __instance.unlockTitle = GetTextTranslation(
-                UnlockTitles,
-                __instance.unlockTitle
-            );
-            __instance.unlockDescription = GetTextTranslation(
-                UnlockDescriptions,
-                __instance.unlockDescription
-            );
-            __instance.unlockHint = GetTextTranslation(
-                UnlockHints,
-                __instance.unlockHint
-            );
+            CL_ProgressionManager
+                .GetUnlockList()
+                ?.ForEach(i => PatchProgressionUnlock(i));
         }
 
         [HarmonyPostfix]
         [HarmonyPatch(
             typeof(UI_ProgressionLog),
-            nameof(UI_ProgressionLog.Start)
+            nameof(UI_ProgressionLog.Initialize)
         )]
-        public static void Postfix_ProgressionLog_Start(
+        public static void Postfix_ProgressionLog_Initialize(
             UI_ProgressionLog __instance
         )
         {
             if (!IsEnabled) return;
             var unlock = __instance.unlock;
             var prerequisiteUnlock = __instance.prerequisite;
-            var popup = __instance.GetComponent<UI_ProgressionPopup>();
+            var isLocked = !unlock.CheckUnlock();
+            isLocked |= prerequisiteUnlock != null
+                && !prerequisiteUnlock.CheckUnlock();
             if (
-                unlock.CheckUnlock()
-                && (
-                    prerequisiteUnlock is null
-                    || prerequisiteUnlock.CheckUnlock()
-                )
+                isLocked
+                && unlock.showProgression
+                && unlock.GetProgress() > 0f
             )
             {
+                var popup = __instance.popup;
+                var title = unlock.showDetailsIfLocked
+                    ? unlock.unlockLogDescription
+                    : unlock.isLockedDesc;
                 popup.UpdateInformation(
-                    unlock.unlockIcon,
-                    unlock.unlockLogDescription,
-                    LogbookUnlockedDescription ?? "Unlocked"
+                    popup.icon.sprite,
+                    title,
+                    GetTranslatedProgressText(unlock)
                 );
-                return;
             }
-            var lockedDescription = unlock.unlockHint;
-            if (unlock.showProgression && unlock.GetProgress() > 0f)
-            {
-                lockedDescription = GetTranslatedProgressText(unlock);
-            }
-            popup.UpdateInformation(
-                __instance.unknownIcon,
-                LogbookRedactedTitle ?? "REDACTED",
-                lockedDescription
-            );
         }
 
         [HarmonyTranspiler]
@@ -150,6 +123,35 @@ namespace WKLocalizationLoader.Modules
                 }
             );
             return codeMatcher.InstructionEnumeration();
+        }
+
+        public static void PatchProgressionUnlock(ProgressionUnlock unlock)
+        {
+            if (!IsEnabled || unlock is null) return;
+            unlock.isLockedDesc = GetTextTranslation(
+                LogbookLockedTitles,
+                unlock.isLockedDesc
+            );
+            unlock.unlockLogDescription = GetTextTranslation(
+                LogbookUnlockedTitles,
+                unlock.unlockLogDescription
+            );
+            unlock.isUnlockedDesc = GetTextTranslation(
+                LogbookUnlockedDescriptions,
+                unlock.isUnlockedDesc
+            );
+            unlock.unlockTitle = GetTextTranslation(
+                UnlockPopupTitles,
+                unlock.unlockTitle
+            );
+            unlock.unlockDescription = GetTextTranslation(
+                UnlockPopupDescriptions,
+                unlock.unlockDescription
+            );
+            unlock.unlockHint = GetTextTranslation(
+                UnlockHints,
+                unlock.unlockHint
+            );
         }
 
         public static string GetTranslatedProgressText(

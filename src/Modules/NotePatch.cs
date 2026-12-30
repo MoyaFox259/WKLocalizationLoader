@@ -13,6 +13,8 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static Dictionary<string, string> NoteTexts;
         [JsonProperty]
+        public static Dictionary<string, string> PrinterTexts;
+        [JsonProperty]
         public static Dictionary<string, string> RoachTexts;
         [JsonProperty]
         public static string RoachTextTemplate;
@@ -65,16 +67,22 @@ namespace WKLocalizationLoader.Modules
             string key
         )
         {
+            if (!IsEnabled) return __result;
+            var translations = group switch
+            {
+                "printer" => PrinterTexts,
+                "roachText" => RoachTexts,
+                _ => null
+            };
             if (
-                !IsEnabled
-                || group != "roachtext"
-                || RoachTexts is null
-                || !RoachTexts.ContainsKey(key)
+                translations != null
+                && translations.TryGetValue(key, out string translatedText)
+                && translatedText != null
             )
             {
-                return __result;
+                return translatedText;
             }
-            return RoachTexts[key] ?? __result;
+            return __result;
         }
 
         [HarmonyPrefix]

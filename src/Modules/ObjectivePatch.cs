@@ -10,11 +10,11 @@ namespace WKLocalizationLoader.Modules
     public class ObjectivePatch : TemplateTranslator<ObjectivePatch>
     {
         [JsonProperty]
-        public static Dictionary<string, string> ObjectiveViewerTitleTemplates;
+        public static TemplateTranslations ObjectiveViewerTitleTemplates;
         [JsonProperty]
-        public static Dictionary<string, string> ObjectiveTitleTemplates;
+        public static TemplateTranslations ObjectiveTitleTemplates;
         [JsonProperty]
-        public static Dictionary<string, string> ObjectiveDescriptionTemplates;
+        public static TemplateTranslations ObjectiveDescriptionTemplates;
         [JsonProperty]
         public static Dictionary<string, string>
             ObjectiveProgressHeaderTemplates;
@@ -22,24 +22,7 @@ namespace WKLocalizationLoader.Modules
         public static Dictionary<string, string> ObjectiveSuccessHeaders;
 
         [JsonIgnore]
-        public static TemplateTranslations ViewerTitleTemplates;
-        [JsonIgnore]
-        public static TemplateTranslations TitleTemplates;
-        [JsonIgnore]
-        public static TemplateTranslations DescriptionTemplates;
-        [JsonIgnore]
         public static ObjectivePatchSettings ModuleSettings;
-
-        [OnDeserialized]
-        private void OnDeserialized(StreamingContext _)
-        {
-            if (!IsEnabled) return;
-            ViewerTitleTemplates =
-                new TemplateTranslations(ObjectiveViewerTitleTemplates);
-            TitleTemplates = new TemplateTranslations(ObjectiveTitleTemplates);
-            DescriptionTemplates =
-                new TemplateTranslations(ObjectiveDescriptionTemplates);
-        }
 
         [HarmonyPostfix]
         [HarmonyPatch(
@@ -52,7 +35,7 @@ namespace WKLocalizationLoader.Modules
         {
             if (!IsEnabled) return;
             __instance.objectiveViewerTitle.text = GetTemplateTranslation(
-                ViewerTitleTemplates,
+                ObjectiveViewerTitleTemplates,
                 __instance.objectiveViewerTitle.text
             );
         }
@@ -65,7 +48,7 @@ namespace WKLocalizationLoader.Modules
         public static void Prefix_ObjectiveViewer_SetTitle(ref string s)
         {
             if (!IsEnabled) return;
-            s = GetTemplateTranslation(ViewerTitleTemplates, s);
+            s = GetTemplateTranslation(ObjectiveViewerTitleTemplates, s);
         }
 
         [HarmonyPrefix]
@@ -80,8 +63,8 @@ namespace WKLocalizationLoader.Modules
         )
         {
             if (!IsEnabled) return;
-            title = GetTemplateTranslation(TitleTemplates, title);
-            desc = GetTemplateTranslation(DescriptionTemplates, desc);
+            title = GetTemplateTranslation(ObjectiveTitleTemplates, title);
+            desc = GetTemplateTranslation(ObjectiveDescriptionTemplates, desc);
         }
 
         [HarmonyPrefix]
@@ -97,11 +80,11 @@ namespace WKLocalizationLoader.Modules
             foreach (var objectiveCounter in __instance.objectives)
             {
                 objectiveCounter.objectiveTitle = GetTemplateTranslation(
-                    TitleTemplates,
+                    ObjectiveTitleTemplates,
                     objectiveCounter.objectiveTitle
                 );
                 objectiveCounter.objectiveDesc = GetTemplateTranslation(
-                    DescriptionTemplates,
+                    ObjectiveDescriptionTemplates,
                     objectiveCounter.objectiveDesc
                 );
                 objectiveCounter.progressHeaderDesc = GetTextTranslation(

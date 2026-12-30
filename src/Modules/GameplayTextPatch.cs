@@ -17,6 +17,14 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static Dictionary<string, string> InteractionHints;
         [JsonProperty]
+        public static Dictionary<string, string> RadioInactiveTexts;
+        [JsonProperty]
+        public static Dictionary<string, string> RadioStationNames;
+        [JsonProperty]
+        public static Dictionary<string, string> RadioTrackNames;
+        [JsonProperty]
+        public static Dictionary<string, string> CoreEraserSequenceTexts;
+        [JsonProperty]
         public static string ScoreTrackerTemplate;
         [JsonProperty]
         public static string HighScoreTrackerTemplate;
@@ -25,13 +33,17 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static string SpeedTrackerTemplate;
         [JsonProperty]
-        public static string ForlornGatewayDoorPoweredText;
-        [JsonProperty]
         public static string VendorUnavailableText;
         [JsonProperty]
         public static string VendorCostTemplate;
         [JsonProperty]
         public static string VendorPurchasedText;
+        [JsonProperty]
+        public static string RadioPlayingStationTemplate;
+        [JsonProperty]
+        public static string RadioPlayingTrackTemplate;
+        [JsonProperty]
+        public static string ForlornGatewayDoorPoweredText;
 
         [JsonIgnore]
         public static GameplayTextPatchSettings ModuleSettings;
@@ -87,40 +99,6 @@ namespace WKLocalizationLoader.Modules
                 var speed = speedText.Substring(13);
                 uiManager.ascentRateTracker.text = SpeedTrackerTemplate
                     .Replace("{speed}", speed);
-            }
-        }
-
-        [HarmonyPostfix]
-        [HarmonyPatch(
-            typeof(UT_CheckFlag),
-            nameof(UT_CheckFlag.CheckFlag)
-        )]
-        public static void Postfix_CheckFlag_CheckFlag(
-            UT_CheckFlag __instance
-        )
-        {
-            if (!IsEnabled || ForlornGatewayDoorPoweredText is null) return;
-            var flagName = __instance.flagName;
-            if (
-                flagName != "habentrywaypowered"
-                && flagName != "habentryunlocked"
-            )
-            {
-                return;
-            }
-            var flag = CL_GameManager.GetGameFlag(flagName);
-            if (flag is null || !flag.state) return;
-            var tmpTexts = __instance.transform.parent
-                .GetComponentsInChildren<TMP_Text>();
-            if (tmpTexts is null || tmpTexts.Length == 0) return;
-            for (var tmpIndex = 0; tmpIndex < tmpTexts.Length; tmpIndex++)
-            {
-                var tmpText = tmpTexts[tmpIndex];
-                if (tmpText.text == "POWERED")
-                {
-                    tmpText.text = ForlornGatewayDoorPoweredText;
-                    return;
-                }
             }
         }
 
@@ -293,7 +271,7 @@ namespace WKLocalizationLoader.Modules
                 return;
             }
             var gameFlag = CL_GameManager
-                .GetGameFlag("boughtdisk-" + __instance.id + "-station");
+                .GetGameFlag("usedstation-" + __instance.id + "-station");
             if (gameFlag != null && gameFlag.state)
             {
                 __instance.hasBeenBought = true;
@@ -345,6 +323,109 @@ namespace WKLocalizationLoader.Modules
                 return;
             }
             __instance.costText.text = VendorPurchasedText;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(
+            typeof(ItemExecutionModule_Radio),
+            nameof(ItemExecutionModule_Radio.ShowText)
+        )]
+        public static void Prefix_RadioItemExecutionModule_ShowText(
+            ref string text
+        )
+        {
+            if (!IsEnabled) return;
+            if (
+                RadioInactiveTexts != null
+                && RadioInactiveTexts.TryGetValue(
+                    text,
+                    out string translatedText
+                )
+                && translatedText != null
+            )
+            {
+                text = translatedText;
+                return;
+            }
+            var textSegments = text.Split(
+                new string[] { " - " },
+                2,
+                StringSplitOptions.None
+            );
+            if (textSegments.Length < 2) return;
+            var frequency = textSegments[0];
+            var stationName = textSegments[1];
+            stationName = GetTextTranslation(RadioStationNames, stationName);
+            var textTemplate = RadioPlayingStationTemplate
+                ?? "{frequency} - {stationName}";
+            if (textSegments.Length == 2)
+            {
+                text = textTemplate
+                    .Replace("{frequency}", frequency)
+                    .Replace("{stationName}", stationName);
+                return;
+            }
+            var trackName = textSegments[2];
+            trackName = GetTextTranslation(RadioTrackNames, trackName);
+            textTemplate = RadioPlayingTrackTemplate
+                ?? "{frequency} - {stationName} - {trackName}";
+            text = textTemplate
+                .Replace("{frequency}", frequency)
+                .Replace("{stationName}", stationName)
+                .Replace("{trackName}", trackName);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(
+            typeof(UT_CheckFlag),
+            nameof(UT_CheckFlag.CheckFlag)
+        )]
+        public static void Postfix_CheckFlag_CheckFlag(
+            UT_CheckFlag __instance
+        )
+        {
+            if (!IsEnabled || ForlornGatewayDoorPoweredText is null) return;
+            var flagName = __instance.flagName;
+            if (
+                flagName != "habentrywaypowered"
+                && flagName != "habentryunlocked"
+            )
+            {
+                return;
+            }
+            var flag = CL_GameManager.GetGameFlag(flagName);
+            if (flag is null || !flag.state) return;
+            var tmpTexts = __instance.transform.parent
+                .GetComponentsInChildren<TMP_Text>();
+            if (tmpTexts is null || tmpTexts.Length == 0) return;
+            for (var tmpIndex = 0; tmpIndex < tmpTexts.Length; tmpIndex++)
+            {
+                var tmpText = tmpTexts[tmpIndex];
+                if (tmpText.text == "POWERED")
+                {
+                    tmpText.text = ForlornGatewayDoorPoweredText;
+                    return;
+                }
+            }
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(
+            typeof(Sequence_Core_Eraser),
+            nameof(Sequence_Core_Eraser.Start)
+        )]
+        public static void Prefix_CoreEraserSequence_Start(
+            Sequence_Core_Eraser __instance
+        )
+        {
+            if (!IsEnabled) return;
+            foreach (var progressEvent in __instance.progressEvents)
+            {
+                progressEvent.screenText = GetTextTranslation(
+                    CoreEraserSequenceTexts,
+                    progressEvent.screenText
+                );
+            }
         }
     }
 }

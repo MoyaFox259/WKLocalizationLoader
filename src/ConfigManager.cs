@@ -7,17 +7,12 @@ namespace WKLocalizationLoader
 {
     public static class ConfigManager
     {
-        private static Plugin _plugin;
         private static ConfigFile _config;
-        private static ManualLogSource _logger;
+        private static ManualLogSource _logger => Plugin.Logger;
 
         public static void Initialize(Plugin plugin)
         {
-            if (plugin is null) return;
-            _plugin = plugin;
-            _config = plugin.Config;
-            var loggerName = _plugin.Info.Metadata.Name + "/ConfigManager";
-            _logger = Logger.CreateLogSource(loggerName);
+            _config = plugin?.Config;
         }
 
         public static bool IsModuleEnabled(

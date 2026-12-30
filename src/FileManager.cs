@@ -11,42 +11,35 @@ namespace WKLocalizationLoader
 {
     public static class FileManager
     {
-        private static Plugin _plugin;
-        private static ManualLogSource _logger;
-        private static string _rootFolder;
+        // private static string _rootFolder;
         private static string _languageFolder;
+        private static ManualLogSource _logger => Plugin.Logger;
 
         public static void Initialize(Plugin plugin)
         {
-            _rootFolder = Path.GetDirectoryName(
-                Assembly.GetExecutingAssembly().Location
-            );
-            if (plugin is null) return;
-            _plugin = plugin;
-            var loggerName = _plugin.Info.Metadata.Name + "/FileManager";
-            _logger = Logger.CreateLogSource(loggerName);
-            SetLanguageFolder(_plugin.LanguageFolder);
+            // _rootFolder = Path.GetDirectoryName(plugin?.Info.Location);
+            SetLanguageFolder(plugin?.LanguageFolder);
         }
 
-        public static string RootFolder
-        {
-            get
-            {
-                if (_rootFolder is null)
-                {
-                    _logger?.LogWarning("RootFolder is null.");
-                }
-                else if (!Directory.Exists(_rootFolder))
-                {
-                    _logger?.LogWarning(
-                        $"RootFolder \"{_rootFolder}\" does not exist."
-                    );
-                }
-                return _rootFolder ?? Path.GetDirectoryName(
-                    Assembly.GetExecutingAssembly().Location
-                );
-            }
-        }
+        // public static string RootFolder
+        // {
+        //     get
+        //     {
+        //         if (_rootFolder is null)
+        //         {
+        //             _logger?.LogWarning("RootFolder is null.");
+        //         }
+        //         else if (!Directory.Exists(_rootFolder))
+        //         {
+        //             _logger?.LogWarning(
+        //                 $"RootFolder \"{_rootFolder}\" does not exist."
+        //             );
+        //         }
+        //         return _rootFolder ?? Path.GetDirectoryName(
+        //             Assembly.GetExecutingAssembly().Location
+        //         );
+        //     }
+        // }
 
         public static string LanguageFolder
         {
@@ -62,14 +55,14 @@ namespace WKLocalizationLoader
                         $"LanguageFolder \"{_languageFolder}\" does not exist."
                     );
                 }
-                return _languageFolder ?? RootFolder;
+                return _languageFolder;
             }
         }
 
-        public static void SetLanguageFolder(string languageFolder)
+        public static void SetLanguageFolder(string relativeFolder)
         {
             _languageFolder = Path.GetFullPath(
-                Path.Combine(Paths.PluginPath, languageFolder)
+                Path.Combine(Paths.PluginPath, relativeFolder)
             );
         }
 
@@ -79,7 +72,7 @@ namespace WKLocalizationLoader
         );
 
         public static string CacheFolder => Path.Combine(
-            RootFolder,
+            LanguageFolder,
             "Cache"
         );
 

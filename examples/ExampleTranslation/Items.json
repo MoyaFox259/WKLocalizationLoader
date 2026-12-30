@@ -1,0 +1,64 @@
+{
+  "ItemDescriptions": {
+    "desc-Item_Trinket_BagUpgrade": "<color=#FF8AFF>Trinket: Larger Pack\n<color=\"grey\">Improves your bags capacity by 2.[IT]",
+    "desc-Item_Trinket_Beta": "<color=#FF8AFF>Trinket: The Beta. +15% Reach.\n<color=\"grey\">A deep maintenance instructional training video produced by the SRA. Very informative.[IT]",
+    "desc-Item_Trinket_Carabiner": "<color=#FF8AFF>Trinket:</color> A Carabiner. Placed pitons are more firmly set.\n<u>While holding onto a placed piton:</u> Reduced stamina drain, Increased jump height.[IT]",
+    "desc-Item_Trinket_Chalk": "<color=#FF8AFF>Trinket: Chalk. -20% Stamina Drain\n<color=\"grey\">It's a good thing you managed to hold onto this.[IT]",
+    "desc-Item_Trinket_EmployeeID": "<color=#FF8AFF>Trinket: An employee ID. Should keep you safe from most security systems.\n<color=\"grey\">Stained with the blood of the poor soul who held it.[IT]",
+    "desc-Item_Trinket_Headlamp": "<color=#FF8AFF>Trinket: Headlamp\n<color=\"grey\">A low quality flashlight, no crank required.[IT]",
+    "desc-Item_Trinket_MassDamper": "<color=#FF8AFF>Trinket: A carved amulet. Slows all <color=\"red\">Mass</color> forms by 15%.\n<color=\"grey\">The thing bubbling up behind you - It hungers, more than you can ever know. Don't let it devour.[IT]",
+    "desc-Item_Trinket_MoonRock": "<color=#FF8AFF>Trinket: A vial of \"Moon Rocks\". -10% Gravity\n<color=\"grey\">The ITAA wanted it all. In the name of science, but moreso in the name of profit.[IT]",
+    "desc-Item_Trinket_Nugget": "<color=#FF8AFF>Trinket: A Valuable Nugget.\n<color=\"grey\">Worth a pretty penny when recycled.[IT]",
+    "desc-Item_Trinket_PhotoOfHome": "<color=#FF8AFF>Trinket: Yearning Photo. +15% climb speed. +20% walking speed when grounded.\n<color=\"grey\">A place you'd like to be. It's worth getting there, at all costs.[IT]",
+    "desc-Item_Trinket_Pouch": "<color=#FF8AFF>Inventory Upgrade: Pouch\n<color=\"grey\"> Adds a pouch into your inventory, where you can stack up to five of the same item type for the weight of one.[IT]",
+    "desc-Item_Trinket_CalmingBuddy": "<color=#FF8AFF>Trinket: Calming Buddy. Slows time while looking in your bag. \n<color=\"grey\">Relax, breathe in, breathe out. Take it all in.[IT]",
+    "desc-Item_Trinket_Helmet": "<color=#FF8AFF>Trinket: Helmet. Reduced grip loss, increased damage and knockback resist. \n<color=\"grey\">Worker tested, OSHA approved.[IT]",
+    "desc-Item_Trinket_ClimbingShoes": "<color=#FF8AFF>Trinket: Climbing Shoes. Reduces stamina drain while resting during a hang, and from climb-jumps. \n<color=\"grey\">Made to ease any climb.[IT]",
+    "desc-Item_Trinket_PulsePump": "<color=#FF8AFF>Trinket: Pulse Pump. Crank to get extra jump. \n<color=\"grey\">Before HES solved Deep Superstructure navigation problems with LDNA based gene splicing, they tried some more technological solutions. New in box.[IT]",
+    "desc-Item_Cleaver": "<color=#72e0be>Minor Artifact: Cleaver\n<color=\"grey\">A hungry tool to help you devour your enemies. It wouldn't lie to you about what you are eating, would it?[IT]",
+    "desc-Item_Beans_Periphery": "<color=#72e0be>Minor Artifact: Delta 0052\n<color=\"grey\">All the things you want, for a limited time.[IT]",
+    "desc-Item_RhoStone": "<color=#72e0be>Minor Artifact: Rho Stone\n<color=\"grey\">Has the power to hold the Mass at bay, for a little while.[IT]",
+    "desc-Item_BlinkEye": "<color=#72e0be>Minor Artifact: Blink Eye\n<color=\"grey\">Ripped from some poor soul.[IT]",
+    "desc-Item_Floppy_T3": "<color=white>Item: T3 Disk\n<color=\"grey\">Can hold 3 saves.[IT]",
+    "desc-Item_EntityScanner": "<color=white>Item: Entity Scanner\n<color=\"grey\">Scans for items and denizens.[IT]",
+    "desc-Item_Handgun": "<color=white>Item: Handgun\n<color=\"grey\">Drake Combat Solutions MD95 10mm Service Pistol.[IT]",
+    "desc-Item_Flashgun": "<color=white>Item: Flashgun\n<color=\"grey\">Diligence SP-10 Incendiary Utility Gun.[IT]",
+    "desc-Item_Crossbow": "<color=white>Item: Crossbow\n<color=\"grey\">Standard issue SB13 exploration crossbow.[IT]",
+    "desc-Item_Cryogun": "<color=white>Item: Cryo-Gun\n<color=\"grey\">Experimental handhold-creation tool. Can be refilled at cryo stations.[IT]",
+    "desc-Item_BarnacleHook": "<color=white>Lambda Artifact: Barnacle Hook\n<color=\"grey\">A young barnacle turned tool. Needs to be fed to regenerate stamina.[IT]",
+    "desc-Item_ClimbingPick": "<color=white>Item: Climbing Pick\n<color=\"grey\">Can be removed from the wall by jumping. Cannot be used at low stamina.[IT]"
+  },
+  "PrinterCardTitles": {
+    "Piton": "Piton[IT]",
+    "Flare (3x)": "Flare (3x)[IT]",
+    "10mm Ammo": "10mm Ammo[IT]",
+    "Grenade": "Grenade[IT]",
+    "Rebar": "Rebar[IT]",
+    "Cryo Cell": "Cryo Cell[IT]",
+    "Rebar (Explosive)": "Rebar (Explosive)[IT]"
+  },
+  "PrinterCardSnippets": {
+    "STANDARD ISSUE\nEXPLORATION PITON\nRMD-P-03": "STANDARD ISSUE\nEXPLORATION PITON\nRMD-P-03[IT]",
+    "Standard Issue\nFlare Shell\nRMD-F-23": "Standard Issue\nFlare Shell\nRMD-F-23[IT]",
+    "DRS Basic\n10mm Magazine\nSecurity Issue": "DRS Basic\n10mm Magazine\nSecurity Issue[IT]",
+    "RRT-9 Grenade": "RRT-9 Grenade[IT]",
+    "STANDARD\nMAINTENANCE BAR": "STANDARD\nMAINTENANCE BAR[IT]",
+    "K-Fluid\nCooling Cell": "K-Fluid\nCooling Cell[IT]",
+    "IMPROVISED\nHEAVY EXPLOSIVE": "IMPROVISED\nHEAVY EXPLOSIVE[IT]"
+  },
+  "PrinterCardDescriptions": {
+    "Piton": "Piton[IT]",
+    "Flares (3x)": "Flares (3x)[IT]",
+    "Handgun Ammo": "Handgun Ammo[IT]",
+    "Grenade": "Grenade[IT]",
+    "Rebar": "Rebar[IT]",
+    "Cryogun Ammo": "Cryogun Ammo[IT]",
+    "Rebar, with an Explosive Tip.": "Rebar, with an Explosive Tip.[IT]"
+  },
+  "PrinterCardUnlockDescriptions": {
+    "Loop the Chimney": "Loop the Chimney[IT]"
+  },
+  "PrinterCraftCounterTemplate": "Material: {current}/{total}[IT]",
+  "PrinterCardLockedTooltipTemplate": "<color=red>LOCKED\n{unlockDescription}</color>\n{description}[IT]"
+}
+

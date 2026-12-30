@@ -16,7 +16,7 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static Dictionary<string, string> FileNames;
         [JsonProperty]
-        public static Dictionary<string, string> MessageTextTemplates;
+        public static TemplateTranslations MessageTextTemplates;
         [JsonProperty]
         public static Dictionary<string, string> MessageOptions;
         [JsonProperty]
@@ -42,6 +42,12 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static string SaveTemplate;
         [JsonProperty]
+        public static string SaveDistanceTemplate;
+        [JsonProperty]
+        public static string SaveMigrationCostTemplate;
+        [JsonProperty]
+        public static string SaveRecyclingRewardTemplate;
+        [JsonProperty]
         public static string UnlockerCostTemplate;
         [JsonProperty]
         public static string ScannerFrequencyTemplate;
@@ -55,16 +61,7 @@ namespace WKLocalizationLoader.Modules
         public static string SolarKnightTimeTemplate;
 
         [JsonIgnore]
-        public static TemplateTranslations MessageTemplates;
-        [JsonIgnore]
         public static QuietOSPatchSettings ModuleSettings;
-
-        [OnDeserialized]
-        private void OnDeserialized(StreamingContext _)
-        {
-            if (!IsEnabled) return;
-            MessageTemplates = new TemplateTranslations(MessageTextTemplates);
-        }
 
         [HarmonyPrefix]
         [HarmonyPatch(
@@ -161,7 +158,7 @@ namespace WKLocalizationLoader.Modules
         {
             if (!IsEnabled) return;
             packet.message = GetTemplateTranslation(
-                MessageTemplates,
+                MessageTextTemplates,
                 packet.message
             );
             packet.closeText = GetTextTranslation(
@@ -273,6 +270,78 @@ namespace WKLocalizationLoader.Modules
             __instance.text.text = cardTemplate
                 .Replace("{diskName}", diskName)
                 .Replace("{capacity}", capacity.ToString());
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(
+            typeof(App_SavePage_Migration_Card),
+            nameof(App_SavePage_Migration_Card.Initialize)
+        )]
+        public static void Postfix_MigrationCard_Initialize(
+            App_SavePage_Migration_Card __instance
+        )
+        {
+            if (!IsEnabled) return;
+            __instance.saveLocationText.text = GetTextTranslation(
+                StationIDs,
+                __instance.saveLocationText.text
+            );
+            var distanceText = __instance.saveDistanceText.text;
+            if (
+                distanceText.EndsWith("m")
+                && SaveDistanceTemplate != null
+            )
+            {
+                var meter = distanceText.Substring(0, distanceText.Length - 1);
+                __instance.saveDistanceText.text =
+                    SaveDistanceTemplate.Replace("{meter}", meter);
+            }
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(
+            typeof(App_SavePage_Migration_Infobox),
+            nameof(App_SavePage_Migration_Infobox.SetAmount)
+        )]
+        public static void Postfix_MigrationInfo_SetAmount(
+            App_SavePage_Migration_Infobox __instance
+        )
+        {
+            if (!IsEnabled) return;
+            var roachIcon = " <sprite=\"os_text_icons\" name=\"roach\">";
+            var costText = __instance.migrateAllButtonText.text;
+            if (
+                costText.StartsWith("COST: ")
+                && costText.EndsWith(roachIcon)
+                && SaveMigrationCostTemplate != null
+            )
+            {
+                var cost = costText.Substring(6, costText.Length - 44);
+                __instance.migrateAllButtonText.text =
+                    SaveMigrationCostTemplate.Replace("{cost}", cost);
+            }
+            costText = __instance.migrateOneButtonText.text;
+            if (
+                costText.StartsWith("COST: ")
+                && costText.EndsWith(roachIcon)
+                && SaveMigrationCostTemplate != null
+            )
+            {
+                var cost = costText.Substring(6, costText.Length - 44);
+                __instance.migrateOneButtonText.text =
+                    SaveMigrationCostTemplate.Replace("{cost}", cost);
+            }
+            var rewardText = __instance.recycleButtonText.text;
+            if (
+                rewardText.StartsWith("REWARD: ")
+                && rewardText.EndsWith(roachIcon)
+                && SaveRecyclingRewardTemplate != null
+            )
+            {
+                var reward = rewardText.Substring(8, rewardText.Length - 46);
+                __instance.recycleButtonText.text =
+                    SaveRecyclingRewardTemplate.Replace("{reward}", reward);
+            }
         }
 
         [HarmonyPostfix]

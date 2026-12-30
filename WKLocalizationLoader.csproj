@@ -8,7 +8,7 @@
     <AssemblyName>WKLocalizationLoader</AssemblyName>
     <RootNamespace>WKLocalizationLoader</RootNamespace>
     <Product>WKLocalizationLoader</Product>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RestoreAdditionalProjectSources>
       https://api.nuget.org/v3/index.json;
@@ -67,7 +67,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json" Version="13.*" PrivateAssets="all" />
-    <PackageReference Include="UnityEngine.Modules" Version="6000.3.9" IncludeAssets="compile" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.3.28" IncludeAssets="compile" />
   </ItemGroup>
 
 </Project>

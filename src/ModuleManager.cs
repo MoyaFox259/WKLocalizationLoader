@@ -16,11 +16,11 @@ namespace WKLocalizationLoader
 {
     public static class ModuleManager
     {
-        private static Plugin _plugin;
-        private static ManualLogSource _logger;
         private static JsonSerializerSettings _jsonSerializerSettings;
         private static List<ModuleInfo> _moduleInfos;
-        private static ValueCollection<Type, string> _conflictedModGUIDs;
+        // private static ValueCollection<Type, string> _conflictedModGUIDs;
+        private static Plugin _plugin;
+        private static ManualLogSource _logger => Plugin.Logger;
 
         public static List<ModuleInfo> ModuleInfos
         {
@@ -37,27 +37,25 @@ namespace WKLocalizationLoader
 
         public static void Initialize(Plugin plugin)
         {
-            if (plugin != null)
-            {
-                _plugin = plugin;
-                var loggerName = _plugin.Info.Metadata.Name + "/ModuleManager";
-                _logger = Logger.CreateLogSource(loggerName);
-            }
             _jsonSerializerSettings = new JsonSerializerSettings()
             {
-                ContractResolver = new ModuleContractResolver()
+                ContractResolver = new ModuleContractResolver(),
+                Converters = new List<JsonConverter>()
+                {
+                    new TemplateTranslationsJsonConverter()
+                }
             };
             _moduleInfos = new List<ModuleInfo>();
-            _conflictedModGUIDs = new ValueCollection<Type, string>();
+            // _conflictedModGUIDs = new ValueCollection<Type, string>();
             // _conflictedModGUIDs.Add(
             //     typeof(AnnouncementSubtitleTimingPatch),
             //     "mimimi-turret.wk-sync-subtitles"
             // );
+            _plugin = plugin;
         }
 
         public static void LoadAllModules()
         {
-            //LoadModule<ExampleModule>("Example.json");
             LoadModule<AchievementPatch>("Achievements.json");
             LoadModule<AnnouncementSubtitlePatch>(
                 "AnnouncementSubtitles.json"
@@ -68,6 +66,7 @@ namespace WKLocalizationLoader
             LoadModule<ClosedCaptionSubtitlePatch>(
                 "ClosedCaptionSubtitles.json"
             );
+            LoadModule<CommandConsolePatch>("CommandConsole.json");
             LoadModule<CosmeticPatch>("Cosmetics.json");
             LoadModule<DeathTextPatch>("DeathTexts.json");
             LoadModule<DocumentPatch>("Documents.json");
@@ -76,7 +75,7 @@ namespace WKLocalizationLoader
             LoadModule<FontAssetPatch>("FontAssets.json");
             LoadModule<GamemodePatch>("Gamemodes.json");
             LoadModule<GameplayTextPatch>("GameplayTexts.json");
-            LoadModule<ItemDescriptionPatch>("ItemDescriptions.json");
+            LoadModule<ItemPatch>("Items.json");
             LoadModule<LocationNamePatch>("LocationNames.json");
             LoadModule<MainMenuPatch>("MainMenu.json");
             LoadModule<MotherSubtitlePatch>("MotherSubtitles.json");
@@ -137,17 +136,17 @@ namespace WKLocalizationLoader
                 RegisterGameVersionUnsupportedModule(moduleClass);
                 return;
             }
-            if (
-                CheckConflictedMods(
-                    moduleClass,
-                    out List<string> conflictedModGUIDs
-                )
-            )
-            {
-                ModuleBase<TModule>.IsEnabled = false;
-                RegisterModConflictedModule(moduleClass, conflictedModGUIDs);
-                return;
-            }
+            // if (
+            //     CheckConflictedMods(
+            //         moduleClass,
+            //         out List<string> conflictedModGUIDs
+            //     )
+            // )
+            // {
+            //     ModuleBase<TModule>.IsEnabled = false;
+            //     RegisterModConflictedModule(moduleClass, conflictedModGUIDs);
+            //     return;
+            // }
             if (!ModuleBase<TModule>.IsEnabled)
             {
                 RegisterDisabledModule(moduleClass);
@@ -178,26 +177,26 @@ namespace WKLocalizationLoader
             RegisterModule(moduleClass, ModuleStatus.Disabled, message);
         }
 
-        public static void RegisterModConflictedModule(
-            Type moduleClass,
-            List<string> conflictedModGUIDs
-        )
-        {
-            string message = null;
-            if (conflictedModGUIDs is null || conflictedModGUIDs.Count == 0)
-            {
-                message =
-                    $"\"{moduleClass.Name}\" is disabled to avoid conflicts.";
-            }
-            else
-            {
-                message =
-                    $"\"{moduleClass.Name}\" is disabled "
-                    + "to avoid conflicts with the following mod(s):\n"
-                    + string.Join("\n", conflictedModGUIDs);
-            }
-            RegisterModule(moduleClass, ModuleStatus.Conflicted, message);
-        }
+        // public static void RegisterModConflictedModule(
+        //     Type moduleClass,
+        //     List<string> conflictedModGUIDs
+        // )
+        // {
+        //     string message = null;
+        //     if (conflictedModGUIDs is null || conflictedModGUIDs.Count == 0)
+        //     {
+        //         message =
+        //             $"\"{moduleClass.Name}\" is disabled to avoid conflicts.";
+        //     }
+        //     else
+        //     {
+        //         message =
+        //             $"\"{moduleClass.Name}\" is disabled "
+        //             + "to avoid conflicts with the following mod(s):\n"
+        //             + string.Join("\n", conflictedModGUIDs);
+        //     }
+        //     RegisterModule(moduleClass, ModuleStatus.Conflicted, message);
+        // }
 
         public static void RegisterDeserializationFailedModule(
             Type moduleClass,
@@ -252,29 +251,29 @@ namespace WKLocalizationLoader
             );
         }
 
-        public static bool CheckConflictedMods(
-            Type moduleClass,
-            out List<string> conflictedModGUIDs
-        )
-        {
-            conflictedModGUIDs = null;
-            if (
-                _conflictedModGUIDs != null
-                && _conflictedModGUIDs.TryGetValues(
-                    moduleClass,
-                    out conflictedModGUIDs
-                )
-            )
-            {
-                return conflictedModGUIDs.Any(
-                    g => (
-                        Chainloader.PluginInfos.ContainsKey(g)
-                        || Harmony.HasAnyPatches(g)
-                    )
-                );
-            }
-            return false;
-        }
+        // public static bool CheckConflictedMods(
+        //     Type moduleClass,
+        //     out List<string> conflictedModGUIDs
+        // )
+        // {
+        //     conflictedModGUIDs = null;
+        //     if (
+        //         _conflictedModGUIDs != null
+        //         && _conflictedModGUIDs.TryGetValues(
+        //             moduleClass,
+        //             out conflictedModGUIDs
+        //         )
+        //     )
+        //     {
+        //         return conflictedModGUIDs.Any(
+        //             g => (
+        //                 Chainloader.PluginInfos.ContainsKey(g)
+        //                 || Harmony.HasAnyPatches(g)
+        //             )
+        //         );
+        //     }
+        //     return false;
+        // }
     }
 }
 

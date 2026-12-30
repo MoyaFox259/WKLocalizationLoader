@@ -20,6 +20,8 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static Dictionary<string, string> PerkFlavorTexts;
         [JsonProperty]
+        public static Dictionary<string, string> PopupAdTitles;
+        [JsonProperty]
         public static Dictionary<string, string> DurationRoughTexts;
         [JsonProperty]
         public static string DurationSecondTemplate;
@@ -30,7 +32,9 @@ namespace WKLocalizationLoader.Modules
         [JsonProperty]
         public static string AppPerkAmountTemplate;
         [JsonProperty]
-        public static string AppRefreshPurchasedText;
+        public static string AppRerollCostTemplate;
+        [JsonProperty]
+        public static string AppRerollSoldOutText;
 
         [JsonIgnore]
         public readonly static Regex SecondsFormatRegex = CacheManager
@@ -221,30 +225,39 @@ namespace WKLocalizationLoader.Modules
         [HarmonyPostfix]
         [HarmonyPatch(
             typeof(App_PerkPage),
-            nameof(App_PerkPage.PurchaseRefresh)
+            nameof(App_PerkPage.UpdateRefreshUI)
         )]
-        public static void Postfix_PerkPage_PurchaseRefresh(
+        public static void Postfix_PerkPage_UpdateRefreshUI(
             App_PerkPage __instance
         )
         {
-            if (!IsEnabled || AppRefreshPurchasedText is null) return;
-            __instance.StartCoroutine(TranslatePurchasedText());
-            IEnumerator TranslatePurchasedText()
+            if (!IsEnabled || __instance.maxRerolls <= 0) return;
+            var costText = __instance.rerollCostText.text;
+            if (AppRerollCostTemplate != null && costText.StartsWith("Cost: "))
             {
-                yield return null;
-                var refreshUI = __instance.reloadSettingsRoot;
-                var tmpTexts = refreshUI.GetComponentsInChildren<TMP_Text>();
-                if (tmpTexts is null || tmpTexts.Length == 0) yield break;
-                for (var tmpIndex = 0; tmpIndex < tmpTexts.Length; tmpIndex++)
-                {
-                    var tmpText = tmpTexts[tmpIndex];
-                    if (tmpText.text == "<color=\"red>PURCHASED</color>")
-                    {
-                        tmpText.text = AppRefreshPurchasedText;
-                        yield break;
-                    }
-                }
+                var cost = costText.Substring(6);
+                __instance.rerollCostText.text = AppRerollCostTemplate
+                    .Replace("{cost}", cost);
+                return;
             }
+            if (AppRerollSoldOutText is null) return;
+            __instance.rerollCostText.text = AppRerollSoldOutText;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(
+            typeof(ENV_PopupAd),
+            nameof(ENV_PopupAd.Initialize)
+        )]
+        public static void Postfix_PopupAd_Initialize(
+            ENV_PopupAd __instance
+        )
+        {
+            if (!IsEnabled) return;
+            __instance.titleText.text = GetTextTranslation(
+                PopupAdTitles,
+                __instance.titleText.text
+            );
         }
 
         public static string GetTranslatedTrinketType(Perk perk)

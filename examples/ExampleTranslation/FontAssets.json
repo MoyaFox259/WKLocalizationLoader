@@ -7,234 +7,244 @@
     "ChicagoFLF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "Scale": 1,
+        "AscentLineOffset": 0,
+        "DescentLineOffset": 0,
+        "LineHeightOffset": 0,
+        "PointSize": 64,
+        "AtlasWidth": 1024,
+        "AtlasHeight": 1024,
+        "AtlasPadding": 5,
+        "AtlasTextureFilterMode": "Point",
+        "AtlasRenderMode": "SDFAA",
+        "CharactersToRender": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?! ,.:;'\"/\\()[]{}<>-+*%=_|@#$^&`~"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "Dank-Depths SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "goth-byte_UI": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      }
-    ],
-    "LiberationSans SDF - Fallback": [
-      {
-        "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      },
-      {
-        "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "LiberationSans SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
+      }
+    ],
+    "LiberationSans SDF - Fallback": [
+      {
+        "FileName": "Rajdhani-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      },
+      {
+        "FileName": "ComicNeue-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "Lookout 7 SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "m3x6": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "m3x6wk Pagetext": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "m3x6wk SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "monoclefixed SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "NotoSansKR": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "Oswald-VariableFont_wght SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "pixel-script": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "Smart 9 SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      }
-    ],
-    "textmachine_handwriting_mother": [
-      {
-        "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      },
-      {
-        "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      }
-    ],
-    "textmachine_handwriting_simple": [
-      {
-        "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      },
-      {
-        "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "textmachine_handwriting": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
-    "Ticketing SDF GreyGlow Thin": [
+    "textmachine_handwriting_mother": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
-    "Ticketing SDF GreyGlow": [
+    "textmachine_handwriting_simple": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      }
-    ],
-    "Ticketing SDF Shaky": [
-      {
-        "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      },
-      {
-        "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      }
-    ],
-    "Ticketing SDF Smooth": [
-      {
-        "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      },
-      {
-        "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      }
-    ],
-    "Ticketing SDF Subtitle": [
-      {
-        "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
-      },
-      {
-        "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       }
     ],
     "Ticketing SDF": [
       {
         "FileName": "Rajdhani-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
       },
       {
         "FileName": "ComicNeue-Regular.ttf",
-        "AtlasTextureFilterMode": "Bilinear"
+        "AtlasTextureFilterMode": "Point"
+      }
+    ],
+    "Ticketing SDF GreyGlow": [
+      {
+        "FileName": "Rajdhani-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      },
+      {
+        "FileName": "ComicNeue-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      }
+    ],
+    "Ticketing SDF GreyGlow Thin": [
+      {
+        "FileName": "Rajdhani-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      },
+      {
+        "FileName": "ComicNeue-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      }
+    ],
+    "Ticketing SDF Shaky": [
+      {
+        "FileName": "Rajdhani-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      },
+      {
+        "FileName": "ComicNeue-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      }
+    ],
+    "Ticketing SDF Smooth": [
+      {
+        "FileName": "Rajdhani-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      },
+      {
+        "FileName": "ComicNeue-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      }
+    ],
+    "Ticketing SDF Subtitle": [
+      {
+        "FileName": "Rajdhani-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
+      },
+      {
+        "FileName": "ComicNeue-Regular.ttf",
+        "AtlasTextureFilterMode": "Point"
       }
     ]
   },
-  "CharactersToRender": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?! ,.'\"/\\()[]{}<>-+*%=_|@#$^&`~"
+  "DefaultCharactersToRender": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?! ,.:;'\"/\\()[]{}<>-+*%=_|@#$^&`~"
 }
 

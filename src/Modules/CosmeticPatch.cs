@@ -9,11 +9,15 @@ namespace WKLocalizationLoader.Modules
     public class CosmeticPatch: TextTranslator<CosmeticPatch>
     {
         [JsonProperty]
+        public static Dictionary<string, string> CosmeticNames;
+        [JsonProperty]
         public static Dictionary<string, string> CosmeticDescriptions;
         [JsonProperty]
         public static Dictionary<string, string> PaletteNames;
         [JsonProperty]
         public static string PaletteTextTemplate;
+        [JsonProperty]
+        public static string ListHandCosmeticsMessageTemplate;
 
         [JsonIgnore]
         public static CosmeticPatchSettings ModuleSettings;
@@ -58,6 +62,33 @@ namespace WKLocalizationLoader.Modules
         {
             if (!IsEnabled) return;
             TranslatePaletteText(__instance);
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(
+            typeof(CL_CosmeticManager),
+            nameof(CL_CosmeticManager.ListHandCosmetics)
+        )]
+        public static bool Prefix_CosmeticManager_ListHandCosmetics(
+            CL_CosmeticManager __instance
+        )
+        {
+            if (!IsEnabled) return true;
+            var messageTemplate = ListHandCosmeticsMessageTemplate
+                ?? "Hand Cosmetic: {cosmeticID} :: {cosmeticName}";
+            foreach (var handCosmetic in CL_CosmeticManager.cosmeticHands)
+            {
+                var id = handCosmetic.cosmeticData.id;
+                var cosmeticName = GetTextTranslation(
+                    CosmeticNames,
+                    handCosmetic.cosmeticInfo.cosmeticName
+                );
+                var message = messageTemplate
+                    .Replace("{cosmeticID}", id)
+                    .Replace("{cosmeticName}", cosmeticName);
+                CommandConsole.Log(message);
+            }
+            return false;
         }
 
         public static void TranslatePaletteText(UI_CosmeticInfoPanel infoPanel)
